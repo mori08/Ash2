@@ -1,10 +1,14 @@
 #!/bin/bash
-# clang-tidy で静的解析を実行する（.cpp のみ対象）
+# clang-tidy で静的解析を実行する
+#
+# - .cpp はそのファイルを対象にする
+# - .hpp が1つでも含まれる場合は Ash2/src と Ash2/tests の全 .cpp を対象にする
+#   ヘッダは単体では解析できず、include している .cpp を通して検査されるため。
+#   include 元を探すと漏れが出得るので、全 .cpp を流して取りこぼしをなくす
 #
 # 使い方:
-#   bash tools/run-tidy.sh src/foo.cpp src/bar.cpp
-#   bash tools/run-tidy.sh src/**/*.cpp
-#   bash tools/run-tidy.sh $(git diff --name-only --diff-filter=d HEAD | grep -E '\.cpp$')
+#   bash tools/run-tidy.sh src/foo.cpp src/bar.hpp
+#   bash tools/run-tidy.sh $(git diff --name-only --diff-filter=d HEAD | grep -E '\.(cpp|hpp)$')
 #
 # オプション:
 #   --jobs N   並列数（デフォルト: CPU コア数）
@@ -41,29 +45,44 @@ if [[ ${#FILES[@]} -eq 0 ]]; then
     exit 1
 fi
 
-# .cpp のみ対象
+# ---- 対象の決定 ---------------------------------------------------------
+
 CPP_FILES=()
+HAS_HEADER=0
 for f in "${FILES[@]}"; do
-    [[ "$f" == *.cpp ]] && CPP_FILES+=("$f")
+    case "$f" in
+        *.cpp) CPP_FILES+=("$f") ;;
+        *.hpp) HAS_HEADER=1 ;;
+    esac
 done
 
+if [[ $HAS_HEADER -ne 0 ]]; then
+    echo "clang-tidy: .hpp を含むため Ash2/src と Ash2/tests の全 .cpp を対象にする"
+    mapfile -t CPP_FILES < <(find "$REPO/Ash2/src" "$REPO/Ash2/tests" -name '*.cpp' | sort)
+fi
+
 if [[ ${#CPP_FILES[@]} -eq 0 ]]; then
-    echo "clang-tidy: .cpp ファイルがないためスキップ"
+    echo "clang-tidy: .cpp / .hpp ファイルがないためスキップ"
     exit 0
 fi
 
 # ---- clang-tidy（並列実行 + 出力バッファ） ------------------------------
 
-echo "=== clang-tidy (並列数: $JOBS) ==="
+echo "=== clang-tidy (対象: ${#CPP_FILES[@]} ファイル, 並列数: $JOBS) ==="
 
 TMPDIR_TIDY=$(mktemp -d)
 trap 'rm -rf "$TMPDIR_TIDY"' EXIT
 
-TIDY_FAILED=0
+# 出力ファイル名は対象の並び順の番号にする（表示を入力順にそろえるため）
+outfile_of() {
+    printf '%s/%05d.out' "$TMPDIR_TIDY" "$1"
+}
 
 run_tidy_one() {
-    local src="$1"
-    local outfile="$2"
+    local index="$1"
+    local src="$2"
+    local outfile
+    outfile=$(outfile_of "$index")
     local target_win
     target_win=$(cygpath -w "$src")
 
@@ -86,38 +105,21 @@ run_tidy_one() {
         > "$outfile" 2>&1
 }
 
-flush_batch() {
-    for i in "${!pids[@]}"; do
-        local outfile="$TMPDIR_TIDY/$(echo "${file_map[$i]}" | tr '/' '_').out"
-        if ! wait "${pids[$i]}"; then
-            TIDY_FAILED=1
-        fi
-        echo "=== ${file_map[$i]} ==="
-        cat "$outfile"
-        echo ""
-    done
-    pids=()
-    file_map=()
-    job_count=0
-}
+export -f outfile_of run_tidy_one
+export TMPDIR_TIDY PROJECT_WIN SIV3D_WIN TIDY_WIN VCPKG_WIN CLANG_TIDY
 
-job_count=0
-pids=()
-file_map=()
+# バッチで区切らず、空いた枠から順に流す
+# xargs は1つでも失敗すると非ゼロで終わる
+TIDY_FAILED=0
+for i in "${!CPP_FILES[@]}"; do
+    printf '%s\0%s\0' "$i" "${CPP_FILES[$i]}"
+done | xargs -0 -n 2 -P "$JOBS" bash -c 'run_tidy_one "$1" "$2"' _ || TIDY_FAILED=1
 
-for src in "${CPP_FILES[@]}"; do
-    outfile="$TMPDIR_TIDY/$(echo "$src" | tr '/' '_').out"
-    run_tidy_one "$src" "$outfile" &
-    pids+=($!)
-    file_map+=("$src")
-    job_count=$(( job_count + 1 ))
-
-    if [[ $job_count -ge $JOBS ]]; then
-        flush_batch
-    fi
+for i in "${!CPP_FILES[@]}"; do
+    echo "=== ${CPP_FILES[$i]} ==="
+    cat "$(outfile_of "$i")"
+    echo ""
 done
-
-flush_batch  # 残り
 
 if [[ $TIDY_FAILED -ne 0 ]]; then
     echo "clang-tidy: 警告またはエラーがあります" >&2

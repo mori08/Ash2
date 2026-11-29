@@ -50,7 +50,7 @@ A non-zero exit code is a failure.
 ./tools/run-tidy.sh <files>
 ```
 
-Pass the changed files ending in `.cpp`.
+Pass the changed files ending in `.cpp` or `.hpp`.
 Skip if there are none.
 A non-zero exit code is a failure.
 
