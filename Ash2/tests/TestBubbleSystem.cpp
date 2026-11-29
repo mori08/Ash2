@@ -33,24 +33,29 @@ void SpawnMany(entt::registry& registry) {
   }
 }
 
+/// @brief MakeBubble で作る泡の状態をまとめた構造体
+struct BubbleSeed {
+  /// 現在の y 座標
+  double y = 200.0;
+  /// 割れる位置の奥行き
+  double depthRate = 0.5;
+};
+
 /// @brief 昇る途中の泡を作る（200 で生まれ、100 で割れ、毎秒 10 昇る）
-/// @param y 現在の y 座標
-/// @param depthRate 割れる位置の奥行き
-entt::entity MakeBubble(
-    entt::registry& registry, double y, double depthRate = 0.5
-) {
+/// @param seed 泡の現在位置と奥行き
+entt::entity MakeBubble(entt::registry& registry, const BubbleSeed& seed = {}) {
   const auto entity = registry.create();
   registry.emplace<Bubble>(
       entity,
       Bubble{
           .popY = 100.0,
           .startY = 200.0,
-          .depthRate = depthRate,
+          .depthRate = seed.depthRate,
           .speed = 10.0,
           .popAlpha = 0.8
       }
   );
-  registry.emplace<DrawPos>(entity, DrawPos{.pos = Vec2{50.0, y}});
+  registry.emplace<DrawPos>(entity, DrawPos{.pos = Vec2{50.0, seed.y}});
   registry.emplace<DrawColor>(
       entity, DrawColor{.color = ColorF{0.1, 0.2, 0.3, 0.0}}
   );
@@ -110,7 +115,7 @@ TEST_CASE("BubbleSystem::Spawn - farther bubbles are drawn first") {
 
 TEST_CASE("BubbleSystem::Update - bubble rises by speed times dt") {
   entt::registry registry;
-  const auto bubble = MakeBubble(registry, 200.0);
+  const auto bubble = MakeBubble(registry);
 
   (void)BubbleSystem::Update(registry, FrameData{.dt = 0.5});
 
@@ -120,7 +125,7 @@ TEST_CASE("BubbleSystem::Update - bubble rises by speed times dt") {
 
 TEST_CASE("BubbleSystem::Update - bubble gets denser as it rises") {
   entt::registry registry;
-  const auto bubble = MakeBubble(registry, 200.0);
+  const auto bubble = MakeBubble(registry);
 
   // 半分（200 → 150）昇ると 0.8 * 0.5^2
   (void)BubbleSystem::Update(registry, FrameData{.dt = 5.0});
@@ -133,8 +138,8 @@ TEST_CASE("BubbleSystem::Update - bubble gets denser as it rises") {
 
 TEST_CASE("BubbleSystem::Update - bubble is destroyed on reaching popY") {
   entt::registry registry;
-  const auto reaching = MakeBubble(registry, 105.0);
-  const auto passing = MakeBubble(registry, 101.0);
+  const auto reaching = MakeBubble(registry, {.y = 105.0});
+  const auto passing = MakeBubble(registry, {.y = 101.0});
 
   // 105 - 5 = 100 は割れる位置に着いたので消える
   (void)BubbleSystem::Update(registry, FrameData{.dt = 0.5});
@@ -146,7 +151,7 @@ TEST_CASE("BubbleSystem::Update - bubble is destroyed on reaching popY") {
 
 TEST_CASE("BubbleSystem::Update - bubble stays before reaching popY") {
   entt::registry registry;
-  const auto bubble = MakeBubble(registry, 105.0);
+  const auto bubble = MakeBubble(registry, {.y = 105.0});
 
   (void)BubbleSystem::Update(registry, FrameData{.dt = 0.4});
 
@@ -156,7 +161,7 @@ TEST_CASE("BubbleSystem::Update - bubble stays before reaching popY") {
 
 TEST_CASE("BubbleSystem::Update - returns the pop position and depth rate") {
   entt::registry registry;
-  (void)MakeBubble(registry, 105.0, 0.25);
+  (void)MakeBubble(registry, {.y = 105.0, .depthRate = 0.25});
 
   const auto pops = BubbleSystem::Update(registry, FrameData{.dt = 0.5});
 
@@ -168,7 +173,7 @@ TEST_CASE("BubbleSystem::Update - returns the pop position and depth rate") {
 
 TEST_CASE("BubbleSystem::Update - returns nothing while no bubble pops") {
   entt::registry registry;
-  (void)MakeBubble(registry, 105.0);
+  (void)MakeBubble(registry, {.y = 105.0});
 
   const auto pops = BubbleSystem::Update(registry, FrameData{.dt = 0.4});
 
