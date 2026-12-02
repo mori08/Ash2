@@ -10,11 +10,13 @@
 #include "Component/Hierarchy.hpp"
 #include "Component/Menu.hpp"
 #include "Component/Ripple.hpp"
+#include "Component/Spark.hpp"
 #include "Config/TitleConfig.hpp"
 #include "FrameData.hpp"
 #include "Phase/TitlePhase.hpp"
 #include "System/BubbleSystem.hpp"
 #include "System/RippleSystem.hpp"
+#include "System/SparkSystem.hpp"
 
 namespace {
 
@@ -60,14 +62,27 @@ void PushTitle(entt::registry& registry, TitlePhase& phase) {
               .speed = 1.0,
               .radius = 5.0,
           },
-      .ripple = {
-          .color = ColorF{0.4},
-          .life = 3.6,
-          .startRadius = 6.0,
-          .endRadius = 80.0,
-          .aspect = 0.3,
-          .thickness = 2.0,
+      .ripple =
+          {
+              .color = ColorF{0.4},
+              .life = 3.6,
+              .startRadius = 6.0,
+              .endRadius = 80.0,
+              .aspect = 0.3,
+              .thickness = 2.0,
+              .farScale = 0.35,
+          },
+      .spark = {
+          .color = ColorF{1.0},
+          .shadowColor = ColorF{1.0, 0.25, 0.05},
+          .radius = 2.0,
+          .blur = 10.0,
+          .spread = 2.0,
           .farScale = 0.35,
+          .riseSpeed = {.min = 25.0, .max = 40.0},
+          .swayAmplitude = {.min = 8.0, .max = 16.0},
+          .swayPeriod = {.min = 4.5, .max = 7.0},
+          .offscreenMargin = 20.0,
       },
   });
   phase.onAfterPush(registry);
@@ -325,6 +340,23 @@ TEST_CASE("TitlePhase::onBeforePop - destroys the ripples") {
   phase.onBeforePop(registry);
 
   REQUIRE(registry.view<Ripple>().empty());
+  REQUIRE(registry.view<DrawPos>().empty());
+}
+
+TEST_CASE("TitlePhase::onBeforePop - destroys the sparks") {
+  entt::registry registry;
+  TitlePhase phase;
+  PushTitle(registry, phase);
+  SparkSystem::Spawn(
+      registry, FrameData{},
+      {BubblePop{.pos = Vec2{100.0, 400.0}, .depthRate = 0.5}},
+      registry.ctx().get<TitleConfig>().spark
+  );
+  REQUIRE_FALSE(registry.view<Spark>().empty());
+
+  phase.onBeforePop(registry);
+
+  REQUIRE(registry.view<Spark>().empty());
   REQUIRE(registry.view<DrawPos>().empty());
 }
 

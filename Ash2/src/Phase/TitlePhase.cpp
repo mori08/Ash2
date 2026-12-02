@@ -7,6 +7,7 @@
 #include "Component/FocusColor.hpp"
 #include "Component/Hierarchy.hpp"
 #include "Component/Ripple.hpp"
+#include "Component/Spark.hpp"
 #include "Config/TitleConfig.hpp"
 #include "Debug.hpp"
 #include "Factory/MenuFactory.hpp"
@@ -18,6 +19,7 @@
 #include "System/MenuSystem.hpp"
 #include "System/PlantSwaySystem.hpp"
 #include "System/RippleSystem.hpp"
+#include "System/SparkSystem.hpp"
 #include "UiFonts.hpp"
 
 namespace {
@@ -200,6 +202,11 @@ void TitlePhase::onBeforePop(entt::registry& registry) {
   for (const auto ripple : ripples) {
     registry.destroy(ripple);
   }
+  const auto sparks =
+      registry.view<Spark>() | std::ranges::to<Array<entt::entity>>();
+  for (const auto spark : sparks) {
+    registry.destroy(spark);
+  }
   registry.destroy(m_logo);
   m_logo = entt::null;
   registry.destroy(m_sky);
@@ -235,4 +242,6 @@ void TitlePhase::updateBubbles(
   // 生まれたフレームで時間を進めないよう、Update の後に Spawn する
   RippleSystem::Update(registry, frameData.dt);
   RippleSystem::Spawn(registry, pops, config.ripple);
+  SparkSystem::Update(registry, frameData.dt);
+  SparkSystem::Spawn(registry, frameData, pops, config.spark);
 }

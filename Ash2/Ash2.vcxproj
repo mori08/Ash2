@@ -135,6 +135,7 @@
     <ClCompile Include="src\System\PlantSwaySystem.cpp" />
     <ClCompile Include="src\System\BubbleSystem.cpp" />
     <ClCompile Include="src\System\RippleSystem.cpp" />
+    <ClCompile Include="src\System\SparkSystem.cpp" />
     <ClCompile Include="src\Factory\StageData.cpp" />
     <ClCompile Include="src\DebugOnly.cpp" />
     <ClCompile Include="src\GameSetup.cpp" />
@@ -213,6 +214,7 @@
     <ClCompile Include="tests\TestPlantSwaySystem.cpp" />
     <ClCompile Include="tests\TestBubbleSystem.cpp" />
     <ClCompile Include="tests\TestRippleSystem.cpp" />
+    <ClCompile Include="tests\TestSparkSystem.cpp" />
     <ClCompile Include="tests\TestXInputAction.cpp" />
     <ClCompile Include="tests\TestInputDeviceSelector.cpp" />
     <ClCompile Include="tests\TestInputConfig.cpp" />
@@ -481,6 +483,8 @@
     <ClInclude Include="src\System\BubbleSystem.hpp" />
     <ClInclude Include="src\System\RippleSystem.hpp" />
     <ClInclude Include="src\Component\Ripple.hpp" />
+    <ClInclude Include="src\System\SparkSystem.hpp" />
+    <ClInclude Include="src\Component\Spark.hpp" />
     <ClInclude Include="src\Factory\StageData.hpp" />
     <ClInclude Include="src\Phase\ScenarioPhase.hpp" />
     <ClInclude Include="src\Phase\WaitPhase.hpp" />

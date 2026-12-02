@@ -55,6 +55,21 @@ ParseTableArray(const TOMLValue& toml, StringView key, ParseFn parse) {
   return value;
 }
 
+/// @brief `<key>_min` と `<key>_max` から範囲を読む
+/// @throw Error キーの欠落・型違い、0 以下、下限が上限を超えるとき
+[[nodiscard]] ValueRange ParseRange(
+    const TomlTable& table, StringView tableName, StringView key
+) {
+  const ValueRange range{
+      .min = ParsePositive(table, tableName, U"{}_min"_fmt(key)),
+      .max = ParsePositive(table, tableName, U"{}_max"_fmt(key)),
+  };
+  if (range.min > range.max) {
+    throw Error{U"{}の {} の下限が上限を超えている"_fmt(tableName, key)};
+  }
+  return range;
+}
+
 [[nodiscard]] BubbleConfig ParseBubble(const TOMLValue& toml) {
   const TomlTable t{TomlMember(toml, U"bubble")};
   const BubbleConfig bubble{
@@ -88,6 +103,22 @@ ParseTableArray(const TOMLValue& toml, StringView key, ParseFn parse) {
   };
 }
 
+[[nodiscard]] SparkConfig ParseSpark(const TOMLValue& toml) {
+  const TomlTable t{TomlMember(toml, U"spark")};
+  return SparkConfig{
+      .color = t.get<ColorF>(U"color"),
+      .shadowColor = t.get<ColorF>(U"shadow_color"),
+      .radius = ParsePositive(t, U"火の粉", U"radius"),
+      .blur = ParsePositive(t, U"火の粉", U"blur"),
+      .spread = ParsePositive(t, U"火の粉", U"spread"),
+      .farScale = t.get<double>(U"far_scale"),
+      .riseSpeed = ParseRange(t, U"火の粉", U"rise_speed"),
+      .swayAmplitude = ParseRange(t, U"火の粉", U"sway_amplitude"),
+      .swayPeriod = ParseRange(t, U"火の粉", U"sway_period"),
+      .offscreenMargin = ParsePositive(t, U"火の粉", U"offscreen_margin"),
+  };
+}
+
 }  // namespace
 
 TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
@@ -115,5 +146,6 @@ TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
       .plants = ParseTableArray<PlantConfig>(toml, U"plants", ParsePlant),
       .bubble = ParseBubble(toml),
       .ripple = ParseRipple(toml),
+      .spark = ParseSpark(toml),
   };
 }

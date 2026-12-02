@@ -9,8 +9,8 @@
 /// 「はじめる」で積む開始演出のシナリオセクション名
 inline constexpr StringView kTitleStartSectionName = U"TitleStart";
 
-/// @brief タイトル画面フェーズ（背景・水面線・植物・昇る泡・ロゴと「はじめる」
-/// 「おわる」のメニュー）
+/// @brief タイトル画面フェーズ（背景・水面線・植物・昇る泡と火の粉・ロゴと
+/// 「はじめる」「おわる」のメニュー）
 class TitlePhase : public IPhase {
  public:
   /// @brief TitlePhase の生成パラメータ（引数なし）
@@ -24,7 +24,9 @@ class TitlePhase : public IPhase {
   /// 押されたボタンと処理の対応表を作る
   void onAfterPush(entt::registry& registry) override;
 
-  /// @brief 植物・泡・メニューを更新し、押されたボタンの処理の結果を返す
+  /// @brief
+  /// 植物・泡・波紋・火の粉・メニューを更新し、押されたボタンの処理の結果を
+  /// 返す
   /// @note 泡は最初の呼び出しで1つ出し、以降は設定の間隔（ばらつきあり）で出す
   /// @return 押されたボタンの処理が返す `PhaseCommand`。押されていなければ
   /// `None`
@@ -32,12 +34,13 @@ class TitlePhase : public IPhase {
       entt::registry& registry, const FrameData& frameData
   ) override;
 
-  /// @brief 背景・水面線・植物・泡・ロゴとメニューのエンティティを破棄し、
-  /// 対応表を空にする
+  /// @brief 背景・空・水面線・植物・泡・波紋・火の粉・ロゴとメニューの
+  /// エンティティを破棄し、対応表を空にする
   void onBeforePop(entt::registry& registry) override;
 
  private:
-  /// @brief 間隔が来たら泡を出し、出ている泡を昇らせ、割れた所に波紋を出す
+  /// @brief 間隔が来たら泡を出し、出ている泡を昇らせ、割れた所に波紋と火の粉を
+  /// 出す
   void updateBubbles(entt::registry& registry, const FrameData& frameData);
 
   /// 背景（画面全体の矩形）のエンティティ

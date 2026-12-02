@@ -59,6 +59,39 @@ struct RippleConfig {
   double farScale;
 };
 
+/// @brief 値の範囲（生まれるたびにこの間から選ぶ）
+struct ValueRange {
+  /// 下限（0 より大きい）
+  double min;
+  /// 上限（下限以上）
+  double max;
+};
+
+/// @brief 泡が割れたときの火の粉の出方と動き
+struct SparkConfig {
+  /// 円の色
+  ColorF color;
+  /// 円の周りのにじみの色（不透明度は使わない）
+  ColorF shadowColor;
+  /// 円の半径（px。奥行きの倍率を掛ける前。0 より大きい）
+  double radius;
+  /// にじみのぼかしの大きさ（px。奥行きの倍率を掛ける前。0 より大きい）
+  double blur;
+  /// にじみの広がり（px。奥行きの倍率を掛ける前。0 より大きい）
+  double spread;
+  /// 水面での大きさ・速さの倍率。画面の下端では 1
+  double farScale;
+  /// 昇る速さ（px/秒。奥行きの倍率を掛ける前）
+  ValueRange riseSpeed;
+  /// 横揺れの振れ幅（px。奥行きの倍率を掛ける前）
+  ValueRange swayAmplitude;
+  /// 横揺れの1往復の秒数
+  ValueRange swayPeriod;
+  /// 画面の上端から出てもにじみが見えなくなるまで消さない余裕（px。0
+  /// より大きい）
+  double offscreenMargin;
+};
+
 /// @brief タイトル画面の配置・色の設定値
 struct TitleConfig {
   /// ロゴの中心の y 座標（論理座標、px）
@@ -101,9 +134,11 @@ struct TitleConfig {
   BubbleConfig bubble;
   /// 泡が割れたときの波紋の出方と広がり方
   RippleConfig ripple;
+  /// 泡が割れたときの火の粉の出方と動き
+  SparkConfig spark;
 
   /// @brief TOML からタイトル画面の設定を生成する
   /// @throw Error 必須キーの欠落・型違い、`period` が 0 以下のとき、
-  /// `[bubble]` `[ripple]` の値が不正なとき
+  /// `[bubble]` `[ripple]` `[spark]` の値が不正なとき
   [[nodiscard]] static TitleConfig FromToml(const TOMLValue& toml);
 };

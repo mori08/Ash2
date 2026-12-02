@@ -65,3 +65,19 @@ end_radius = 83.3333
 aspect = 0.3
 thickness = 2.0
 far_scale = 0.35
+
+# 泡が割れたときの火の粉。半径・ぼかし・広がり・昇る速さ・揺れ幅は奥行きの倍率を掛ける前の値
+[spark]
+color = "#FFFFFF"
+shadow_color = "#FF400D"
+radius = 2.0
+blur = 10.0
+spread = 2.0
+far_scale = 0.35
+rise_speed_min = 25.0
+rise_speed_max = 40.0
+sway_amplitude_min = 8.0
+sway_amplitude_max = 16.0
+sway_period_min = 4.5
+sway_period_max = 7.0
+offscreen_margin = 20.0
