@@ -37,7 +37,7 @@ struct BubbleConfig {
   double rise;
   /// 縮小する前の昇る速さ（px/秒。0 より大きい）
   double speed;
-  /// 半径（px。0 より大きい。奥行きで縮小しない）
+  /// 縮小する前の半径（px。0 より大きい）
   double radius;
 };
 
@@ -73,6 +73,8 @@ struct TitleConfig {
   double buttonHeight;
   /// 背景（画面全体）の色
   ColorF backgroundColor;
+  /// 空（水面線より上）の色
+  ColorF skyColor;
   /// 水面線の色
   ColorF surfaceLineColor;
   /// ロゴに乗算する色

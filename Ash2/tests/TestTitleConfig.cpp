@@ -13,6 +13,7 @@ constexpr std::string_view kTopLevelToml =
     "button_width = 200.0\n"
     "button_height = 48.0\n"
     "background_color = \"#E0E0E0\"\n"
+    "sky_color = \"#1F1F1F\"\n"
     "surface_line_color = \"#0F0F0F\"\n"
     "logo_color = \"#101010\"\n"
     "button_normal_color = \"#8C8C8C\"\n"
@@ -89,6 +90,7 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
       "button_width = 200.0\n"
       "button_height = 48.0\n"
       "background_color = \"#E0E0E0\"\n"
+      "sky_color = \"#1F1F1F\"\n"
       "surface_line_color = \"#0F0F0F\"\n"
       "logo_color = \"#101010\"\n"
       "button_normal_color = \"#8C8C8C\"\n"
@@ -134,6 +136,7 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
   REQUIRE(cfg.buttonWidth == 200.0);
   REQUIRE(cfg.buttonHeight == 48.0);
   REQUIRE(cfg.backgroundColor == ColorF{Color{0xE0, 0xE0, 0xE0}});
+  REQUIRE(cfg.skyColor == ColorF{Color{0x1F, 0x1F, 0x1F}});
   REQUIRE(cfg.surfaceLineColor == ColorF{Color{0x0F, 0x0F, 0x0F}});
   REQUIRE(cfg.logoColor == ColorF{Color{0x10, 0x10, 0x10}});
   REQUIRE(cfg.buttonNormalColor == ColorF{Color{0x8C, 0x8C, 0x8C}});

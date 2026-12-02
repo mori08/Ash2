@@ -99,6 +99,7 @@ TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
       .buttonWidth = t.get<double>(U"button_width"),
       .buttonHeight = t.get<double>(U"button_height"),
       .backgroundColor = t.get<ColorF>(U"background_color"),
+      .skyColor = t.get<ColorF>(U"sky_color"),
       .surfaceLineColor = t.get<ColorF>(U"surface_line_color"),
       .logoColor = t.get<ColorF>(U"logo_color"),
       .buttonNormalColor = t.get<ColorF>(U"button_normal_color"),

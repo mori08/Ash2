@@ -19,6 +19,7 @@
 namespace {
 
 const ColorF kBackgroundColor{0.9};
+const ColorF kSkyColor{0.05};
 const ColorF kSurfaceLineColor{0.1};
 const ColorF kPlantColor{0.3};
 const ColorF kButtonNormalColor{0.5};
@@ -34,6 +35,7 @@ void PushTitle(entt::registry& registry, TitlePhase& phase) {
       .buttonWidth = 200.0,
       .buttonHeight = 48.0,
       .backgroundColor = kBackgroundColor,
+      .skyColor = kSkyColor,
       .surfaceLineColor = kSurfaceLineColor,
       .logoColor = ColorF{0.2},
       .buttonNormalColor = kButtonNormalColor,
@@ -130,6 +132,40 @@ TEST_CASE("TitlePhase::onAfterPush - creates background behind surface line") {
   REQUIRE(background.value().depth > surfaceLine.value().depth);
 }
 
+TEST_CASE("TitlePhase::onAfterPush - sky covers the area above the surface") {
+  entt::registry registry;
+  TitlePhase phase;
+  PushTitle(registry, phase);
+
+  Optional<entt::entity> sky;
+  Optional<DrawPos> background;
+  Optional<DrawPos> surfaceLine;
+  for (const auto entity :
+       registry.view<const DrawPos, const Drawable, const DrawColor>()) {
+    const auto color = registry.get<const DrawColor>(entity).color;
+    if (color == kSkyColor) {
+      sky = entity;
+    } else if (color == kBackgroundColor) {
+      background = registry.get<const DrawPos>(entity);
+    } else if (color == kSurfaceLineColor) {
+      surfaceLine = registry.get<const DrawPos>(entity);
+    }
+  }
+
+  REQUIRE(sky.has_value());
+  const auto& drawPos = registry.get<const DrawPos>(sky.value());
+  const auto& rect =
+      std::get<RectDrawable>(registry.get<const Drawable>(sky.value()));
+  REQUIRE(drawPos.layer == DrawLayer::kBackground);
+  REQUIRE(drawPos.pos == Vec2{0.0, 0.0});
+  REQUIRE(rect.anchor == DrawAnchor::TopLeft);
+  // 上端から水面まで、画面の幅いっぱいを覆う
+  REQUIRE(rect.size == SizeF{static_cast<double>(Scene::Width()), 360.0});
+  // 背景より手前、水面線より奥
+  REQUIRE(background.value().depth > drawPos.depth);
+  REQUIRE(drawPos.depth > surfaceLine.value().depth);
+}
+
 TEST_CASE(
     "TitlePhase::onAfterPush - draws plants between background and surface line"
 ) {
@@ -148,6 +184,30 @@ TEST_CASE(
     REQUIRE(drawPos.depth < 1.0);
   }
   REQUIRE(stemCount == 2);
+}
+
+TEST_CASE("TitlePhase::onAfterPush - plants are drawn in front of the sky") {
+  entt::registry registry;
+  TitlePhase phase;
+  PushTitle(registry, phase);
+
+  Optional<DrawPos> sky;
+  Optional<DrawPos> plant;
+  for (const auto entity :
+       registry.view<const DrawPos, const Drawable, const DrawColor>()) {
+    const auto color = registry.get<const DrawColor>(entity).color;
+    if (color == kSkyColor) {
+      sky = registry.get<const DrawPos>(entity);
+    } else if (color == kPlantColor) {
+      plant = registry.get<const DrawPos>(entity);
+    }
+  }
+
+  REQUIRE(sky.has_value());
+  REQUIRE(plant.has_value());
+  // 同じ層で、空より植物の方が手前
+  REQUIRE(sky.value().layer == plant.value().layer);
+  REQUIRE(sky.value().depth > plant.value().depth);
 }
 
 TEST_CASE("TitlePhase::update - navigate focuses the start button") {

@@ -20,7 +20,7 @@ class TitlePhase : public IPhase {
 
   explicit TitlePhase(const Param& /*param*/) : TitlePhase() {}
 
-  /// @brief 背景・水面線・植物・ロゴとメニュー（2ボタン）を生成し、
+  /// @brief 背景・空・水面線・植物・ロゴとメニュー（2ボタン）を生成し、
   /// 押されたボタンと処理の対応表を作る
   void onAfterPush(entt::registry& registry) override;
 
@@ -42,6 +42,8 @@ class TitlePhase : public IPhase {
 
   /// 背景（画面全体の矩形）のエンティティ
   entt::entity m_background = entt::null;
+  /// 空（水面線より上の矩形）のエンティティ
+  entt::entity m_sky = entt::null;
   /// 水面線（横長の矩形）のエンティティ
   entt::entity m_surfaceLine = entt::null;
   /// ロゴ画像のエンティティ

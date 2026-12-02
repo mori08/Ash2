@@ -4,13 +4,14 @@ menu_spacing = 60.0
 button_width = 200.0
 button_height = 48.0
 background_color = "#E0E0E0"
+sky_color = "#1F1F1F"
 surface_line_color = "#1F1F1F"
-logo_color = "#1F1F1F"
+logo_color = "#E0E0E0"
 button_normal_color = "#8C8C8C"
 button_focused_color = "#1F1F1F"
 surface_y = 360.0
-surface_line_width = 2.0
-plant_color = "#1F1F1F"
+surface_line_width = 0.0
+plant_color = "#E0E0E0"
 plant_stem_width = 3.0
 plant_spread_amplitude = 0.45   # 間隔の振れ幅（0.55〜1.45 倍）
 
@@ -39,28 +40,18 @@ period = 6.5
 offset = 0.7
 
 [[plants]]
-x = 900.0
-period = 7.0
-offset = 0.55
-
-[[plants]]
 x = 1030.0
 period = 10.0
 offset = 0.85
 
-[[plants]]
-x = 1190.0
-period = 5.5
-offset = 0.4
-
 # 泡。rise と speed は奥行きで縮小する前の値
 [bubble]
 color = "#1F1F1F"
-interval = 1.75
-interval_jitter = 0.5
+interval = 4.5
+interval_jitter = 0.9
 pop_margin = 5.0
 far_scale = 0.35
-pop_alpha = 0.8
+pop_alpha = 0.45
 rise = 120.0
 speed = 25.0
 radius = 5.0

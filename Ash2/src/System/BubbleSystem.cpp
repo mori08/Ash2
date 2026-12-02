@@ -37,7 +37,9 @@ void CreateBubble(
           .depth = -popPos.y
       }
   );
-  registry.emplace<Drawable>(entity, CircleDrawable{.radius = config.radius});
+  registry.emplace<Drawable>(
+      entity, CircleDrawable{.radius = config.radius * scale}
+  );
   registry.emplace<DrawColor>(
       entity, DrawColor{.color = ColorF{config.color, 0.0}}
   );
