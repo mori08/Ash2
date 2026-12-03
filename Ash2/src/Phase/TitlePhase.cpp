@@ -7,6 +7,7 @@
 #include "Component/FocusColor.hpp"
 #include "Component/Hierarchy.hpp"
 #include "Component/Ripple.hpp"
+#include "Component/Spark.hpp"
 #include "Config/TitleConfig.hpp"
 #include "Debug.hpp"
 #include "Factory/MenuFactory.hpp"
@@ -18,10 +19,13 @@
 #include "System/MenuSystem.hpp"
 #include "System/PlantSwaySystem.hpp"
 #include "System/RippleSystem.hpp"
+#include "System/SparkSystem.hpp"
 #include "UiFonts.hpp"
 
 namespace {
 constexpr StringView kLogoTextureKey = U"assets/images/logo.png";
+/// 空の depth。背景（1.0）より手前、植物（0.5）より奥
+constexpr double kSkyDepth = 0.75;
 
 /// @brief ボタンに文字と選択色を付ける
 void AddButtonLook(
@@ -62,6 +66,24 @@ void TitlePhase::onAfterPush(entt::registry& registry) {
   registry.emplace<DrawColor>(
       m_background, DrawColor{.color = config.backgroundColor}
   );
+
+  m_sky = registry.create();
+  registry.emplace<DrawPos>(
+      m_sky,
+      DrawPos{
+          .pos = Vec2{0.0, 0.0},
+          .layer = DrawLayer::kBackground,
+          .depth = kSkyDepth
+      }
+  );
+  registry.emplace<Drawable>(
+      m_sky,
+      RectDrawable{
+          .size = SizeF{static_cast<double>(Scene::Width()), config.surfaceY},
+          .anchor = DrawAnchor::TopLeft
+      }
+  );
+  registry.emplace<DrawColor>(m_sky, DrawColor{.color = config.skyColor});
 
   m_surfaceLine = registry.create();
   registry.emplace<DrawPos>(
@@ -180,8 +202,15 @@ void TitlePhase::onBeforePop(entt::registry& registry) {
   for (const auto ripple : ripples) {
     registry.destroy(ripple);
   }
+  const auto sparks =
+      registry.view<Spark>() | std::ranges::to<Array<entt::entity>>();
+  for (const auto spark : sparks) {
+    registry.destroy(spark);
+  }
   registry.destroy(m_logo);
   m_logo = entt::null;
+  registry.destroy(m_sky);
+  m_sky = entt::null;
   registry.destroy(m_surfaceLine);
   m_surfaceLine = entt::null;
   registry.destroy(m_background);
@@ -213,4 +242,6 @@ void TitlePhase::updateBubbles(
   // 生まれたフレームで時間を進めないよう、Update の後に Spawn する
   RippleSystem::Update(registry, frameData.dt);
   RippleSystem::Spawn(registry, pops, config.ripple);
+  SparkSystem::Update(registry, frameData.dt);
+  SparkSystem::Spawn(registry, frameData, pops, config.spark);
 }

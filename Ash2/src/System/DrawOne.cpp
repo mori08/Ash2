@@ -31,6 +31,14 @@ void DrawOne(
             const Circle circle{screenPos, data.radius};
             circle.draw(color);
           },
+          [&screenPos, &color](const ShadowedCircleDrawable& data) {
+            const Circle circle{screenPos, data.radius};
+            circle.drawShadow(
+                Vec2{0.0, 0.0}, data.blur, data.spread,
+                ColorF{data.shadowColor, data.shadowColor.a * color.a}
+            );
+            circle.draw(color);
+          },
           [&screenPos, &color](const EllipseFrameDrawable& data) {
             // 図形なので位置は丸めない
             const Ellipse ellipse{screenPos, data.radius.x, data.radius.y};

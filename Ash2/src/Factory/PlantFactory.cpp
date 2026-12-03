@@ -8,7 +8,7 @@
 #include "System/PlantSwaySystem.hpp"
 
 namespace {
-/// 背景（1.0）と水面線（0.0）の間
+/// 背景（1.0）より手前、空（0.75）より手前、水面線（0.0）より奥
 constexpr double kPlantDepth = 0.5;
 }  // namespace
 

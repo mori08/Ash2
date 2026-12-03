@@ -91,13 +91,20 @@ TEST_CASE("BubbleSystem::Spawn - farther bubbles rise less and slower") {
   }
 }
 
-TEST_CASE("BubbleSystem::Spawn - bubbles are transparent and equal in size") {
+TEST_CASE(
+    "BubbleSystem::Spawn - bubbles are transparent and farther ones are smaller"
+) {
   entt::registry registry;
   SpawnMany(registry);
 
   for (const auto [entity, bubble, drawable, drawColor] :
        registry.view<const Bubble, const Drawable, const DrawColor>().each()) {
-    REQUIRE(std::get<CircleDrawable>(drawable).radius == kConfig.radius);
+    // 水面で 0.35、下端で 1
+    const double scale = 0.35 + 0.65 * bubble.depthRate;
+    REQUIRE(
+        std::get<CircleDrawable>(drawable).radius ==
+        Approx(kConfig.radius * scale)
+    );
     REQUIRE(drawColor.color == ColorF{0.1, 0.2, 0.3, 0.0});
   }
 }

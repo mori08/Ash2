@@ -25,6 +25,17 @@ struct CircleDrawable {
   double radius;
 };
 
+/// @brief 影の付いた円の描画データ（円は DrawColor、影は shadowColor）
+struct ShadowedCircleDrawable {
+  double radius;
+  /// 影の色（不透明度に DrawColor の不透明度を掛ける）
+  ColorF shadowColor;
+  /// 影のぼかしの大きさ（px）
+  double blur;
+  /// 影の広がり（px）
+  double spread;
+};
+
 /// @brief 楕円の枠線の描画データ
 struct EllipseFrameDrawable {
   /// 横・縦の半径（px）
@@ -51,5 +62,5 @@ struct TextDrawable {
 
 /// @brief 描画コンポーネント（描画データの variant）
 using Drawable = std::variant<
-    RectDrawable, CircleDrawable, EllipseFrameDrawable, TextureDrawable,
-    TextDrawable>;
+    RectDrawable, CircleDrawable, ShadowedCircleDrawable, EllipseFrameDrawable,
+    TextureDrawable, TextDrawable>;

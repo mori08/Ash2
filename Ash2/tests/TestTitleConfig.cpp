@@ -5,7 +5,7 @@
 
 namespace {
 
-/// 泡以外のトップレベルのキー
+/// テーブル以外のトップレベルのキー
 constexpr std::string_view kTopLevelToml =
     "logo_y = 160.0\n"
     "menu_y = 440.0\n"
@@ -13,6 +13,7 @@ constexpr std::string_view kTopLevelToml =
     "button_width = 200.0\n"
     "button_height = 48.0\n"
     "background_color = \"#E0E0E0\"\n"
+    "sky_color = \"#1F1F1F\"\n"
     "surface_line_color = \"#0F0F0F\"\n"
     "logo_color = \"#101010\"\n"
     "button_normal_color = \"#8C8C8C\"\n"
@@ -68,13 +69,43 @@ std::string MakeRippleToml(const RippleToml& v = {}) {
          "\nthickness = " + v.thickness + "\nfar_scale = 0.35\n";
 }
 
-/// @brief トップレベルのキーに続けて [bubble] と [ripple] を置いた TOML を読む
+/// @brief [spark] の各値の TOML 表記（既定は正常値。差分だけ上書きする）
+struct SparkToml {
+  std::string radius = "2.0";
+  std::string blur = "10.0";
+  std::string spread = "2.0";
+  std::string riseSpeedMin = "25.0";
+  std::string riseSpeedMax = "40.0";
+  std::string swayAmplitudeMin = "8.0";
+  std::string swayAmplitudeMax = "16.0";
+  std::string swayPeriodMin = "4.5";
+  std::string swayPeriodMax = "7.0";
+  std::string offscreenMargin = "20.0";
+};
+
+/// @brief [spark] テーブルの TOML を組み立てる
+std::string MakeSparkToml(const SparkToml& v = {}) {
+  return "[spark]\n"
+         "color = \"#FFFFFF\"\n"
+         "shadow_color = \"#FF400D\"\n"
+         "radius = " +
+         v.radius + "\nblur = " + v.blur + "\nspread = " + v.spread +
+         "\nfar_scale = 0.35\nrise_speed_min = " + v.riseSpeedMin +
+         "\nrise_speed_max = " + v.riseSpeedMax + "\nsway_amplitude_min = " +
+         v.swayAmplitudeMin + "\nsway_amplitude_max = " + v.swayAmplitudeMax +
+         "\nsway_period_min = " + v.swayPeriodMin + "\nsway_period_max = " +
+         v.swayPeriodMax + "\noffscreen_margin = " + v.offscreenMargin + "\n";
+}
+
+/// @brief トップレベルのキーに続けて [bubble] [ripple] [spark] を置いた TOML
+/// を読む
 TitleConfig ParseWithBubble(
-    const BubbleToml& bubble = {}, const RippleToml& ripple = {}
+    const BubbleToml& bubble = {}, const RippleToml& ripple = {},
+    const SparkToml& spark = {}
 ) {
   const std::string toml =
       std::string{kTopLevelToml} + MakeBubbleToml(bubble) +
-      MakeRippleToml(ripple);
+      MakeRippleToml(ripple) + MakeSparkToml(spark);
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   return TitleConfig::FromToml(reader);
 }
@@ -89,6 +120,7 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
       "button_width = 200.0\n"
       "button_height = 48.0\n"
       "background_color = \"#E0E0E0\"\n"
+      "sky_color = \"#1F1F1F\"\n"
       "surface_line_color = \"#0F0F0F\"\n"
       "logo_color = \"#101010\"\n"
       "button_normal_color = \"#8C8C8C\"\n"
@@ -125,7 +157,21 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
       "end_radius = 80.0\n"
       "aspect = 0.3\n"
       "thickness = 2.0\n"
-      "far_scale = 0.35\n";
+      "far_scale = 0.35\n"
+      "[spark]\n"
+      "color = \"#FFFFFF\"\n"
+      "shadow_color = \"#FF400D\"\n"
+      "radius = 2.0\n"
+      "blur = 10.0\n"
+      "spread = 2.0\n"
+      "far_scale = 0.35\n"
+      "rise_speed_min = 25.0\n"
+      "rise_speed_max = 40.0\n"
+      "sway_amplitude_min = 8.0\n"
+      "sway_amplitude_max = 16.0\n"
+      "sway_period_min = 4.5\n"
+      "sway_period_max = 7.0\n"
+      "offscreen_margin = 20.0\n";
   const TOMLReader reader{MemoryViewReader{kToml.data(), kToml.size()}};
   const auto cfg = TitleConfig::FromToml(reader);
   REQUIRE(cfg.logoY == 160.0);
@@ -134,6 +180,7 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
   REQUIRE(cfg.buttonWidth == 200.0);
   REQUIRE(cfg.buttonHeight == 48.0);
   REQUIRE(cfg.backgroundColor == ColorF{Color{0xE0, 0xE0, 0xE0}});
+  REQUIRE(cfg.skyColor == ColorF{Color{0x1F, 0x1F, 0x1F}});
   REQUIRE(cfg.surfaceLineColor == ColorF{Color{0x0F, 0x0F, 0x0F}});
   REQUIRE(cfg.logoColor == ColorF{Color{0x10, 0x10, 0x10}});
   REQUIRE(cfg.buttonNormalColor == ColorF{Color{0x8C, 0x8C, 0x8C}});
@@ -168,6 +215,19 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
   REQUIRE(cfg.ripple.aspect == 0.3);
   REQUIRE(cfg.ripple.thickness == 2.0);
   REQUIRE(cfg.ripple.farScale == 0.35);
+  REQUIRE(cfg.spark.color == ColorF{Color{0xFF, 0xFF, 0xFF}});
+  REQUIRE(cfg.spark.shadowColor == ColorF{Color{0xFF, 0x40, 0x0D}});
+  REQUIRE(cfg.spark.radius == 2.0);
+  REQUIRE(cfg.spark.blur == 10.0);
+  REQUIRE(cfg.spark.spread == 2.0);
+  REQUIRE(cfg.spark.farScale == 0.35);
+  REQUIRE(cfg.spark.riseSpeed.min == 25.0);
+  REQUIRE(cfg.spark.riseSpeed.max == 40.0);
+  REQUIRE(cfg.spark.swayAmplitude.min == 8.0);
+  REQUIRE(cfg.spark.swayAmplitude.max == 16.0);
+  REQUIRE(cfg.spark.swayPeriod.min == 4.5);
+  REQUIRE(cfg.spark.swayPeriod.max == 7.0);
+  REQUIRE(cfg.spark.offscreenMargin == 20.0);
 }
 
 TEST_CASE("TitleConfig::FromToml - plant arrays may be omitted") {
@@ -183,26 +243,28 @@ TEST_CASE("TitleConfig::FromToml - plant period of zero throws") {
       "x = 90.0\n"
       "period = 0.0\n"
       "offset = 0.25\n" +
-      MakeBubbleToml() + MakeRippleToml();
+      MakeBubbleToml() + MakeRippleToml() + MakeSparkToml();
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }
 
 TEST_CASE("TitleConfig::FromToml - missing bubble table throws") {
-  const std::string toml = std::string{kTopLevelToml} + MakeRippleToml();
+  const std::string toml =
+      std::string{kTopLevelToml} + MakeRippleToml() + MakeSparkToml();
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }
 
 TEST_CASE("TitleConfig::FromToml - missing ripple table throws") {
-  const std::string toml = std::string{kTopLevelToml} + MakeBubbleToml();
+  const std::string toml =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeSparkToml();
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }
 
 TEST_CASE("TitleConfig::FromToml - missing ripple key throws") {
   const std::string toml =
-      std::string{kTopLevelToml} + MakeBubbleToml() +
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeSparkToml() +
       "[ripple]\n"
       "color = \"#5A5A5A\"\n";
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
@@ -215,6 +277,77 @@ TEST_CASE("TitleConfig::FromToml - non-positive ripple value throws") {
   REQUIRE_THROWS_AS((void)ParseWithBubble({}, {.endRadius = "-1.0"}), Error);
   REQUIRE_THROWS_AS((void)ParseWithBubble({}, {.aspect = "0.0"}), Error);
   REQUIRE_THROWS_AS((void)ParseWithBubble({}, {.thickness = "0.0"}), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - missing spark table throws") {
+  const std::string toml =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml();
+  const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
+  REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - missing spark key throws") {
+  const std::string toml =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      "[spark]\n"
+      "color = \"#FFFFFF\"\n";
+  const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
+  REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - non-positive spark value throws") {
+  REQUIRE_THROWS_AS((void)ParseWithBubble({}, {}, {.radius = "0.0"}), Error);
+  REQUIRE_THROWS_AS((void)ParseWithBubble({}, {}, {.blur = "-1.0"}), Error);
+  REQUIRE_THROWS_AS((void)ParseWithBubble({}, {}, {.spread = "0.0"}), Error);
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble({}, {}, {.riseSpeedMin = "0.0"}), Error
+  );
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble({}, {}, {.riseSpeedMax = "-1.0"}), Error
+  );
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble({}, {}, {.swayAmplitudeMin = "0.0"}), Error
+  );
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble({}, {}, {.swayAmplitudeMax = "-1.0"}), Error
+  );
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble({}, {}, {.swayPeriodMin = "0.0"}), Error
+  );
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble({}, {}, {.swayPeriodMax = "-1.0"}), Error
+  );
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble({}, {}, {.offscreenMargin = "0.0"}), Error
+  );
+}
+
+TEST_CASE("TitleConfig::FromToml - spark range with min above max throws") {
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble(
+          {}, {}, {.riseSpeedMin = "50.0", .riseSpeedMax = "40.0"}
+      ),
+      Error
+  );
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble(
+          {}, {}, {.swayAmplitudeMin = "20.0", .swayAmplitudeMax = "16.0"}
+      ),
+      Error
+  );
+  REQUIRE_THROWS_AS(
+      (void)ParseWithBubble(
+          {}, {}, {.swayPeriodMin = "8.0", .swayPeriodMax = "7.0"}
+      ),
+      Error
+  );
+}
+
+TEST_CASE("TitleConfig::FromToml - spark range may have equal min and max") {
+  const auto cfg =
+      ParseWithBubble({}, {}, {.riseSpeedMin = "30.0", .riseSpeedMax = "30.0"});
+  REQUIRE(cfg.spark.riseSpeed.min == 30.0);
+  REQUIRE(cfg.spark.riseSpeed.max == 30.0);
 }
 
 TEST_CASE("TitleConfig::FromToml - missing bubble key throws") {
