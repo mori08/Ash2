@@ -1,0 +1,33 @@
+Copyright (c) 2026 mori08. All rights reserved.
+
+このフォルダ配下のファイル（画像・音声・テキスト・設定データ等）は、
+リポジトリのルートにある MIT License の対象外です。
+
+次の利用に限り許可します。
+
+- 本リポジトリをビルド・実行し、ゲームをプレイすること
+- 学習目的での閲覧・参照
+- ゲーム実況・配信・スクリーンショット・動画等での利用（収益化を含む）
+
+次の利用は許可しません。
+
+- ファイルを抽出し、他の作品や用途に再利用・再配布すること
+- これらのファイルを含むビルド物を再配布・再公開すること
+
+---
+
+The files in this folder (images, audio, text, configuration data, etc.)
+are not covered by the MIT License at the root of this repository.
+
+Permission is granted only for the following uses:
+
+- Building and running this repository to play the game
+- Viewing and referring to the files for learning purposes
+- Using the game in let's plays, streams, screenshots, videos, etc.
+  (including monetized content)
+
+The following uses are not permitted:
+
+- Extracting the files to reuse or redistribute them in other works or for
+  other purposes
+- Redistributing or republishing builds that contain these files

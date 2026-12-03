@@ -55,12 +55,6 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Resource Files\dll">
-      <UniqueIdentifier>{19e15662-4c12-4a34-ae26-f1e4c55e2ed6}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource Files\dll\soundtouch">
-      <UniqueIdentifier>{32f7e60d-8013-4bc5-97f2-ea46ff0eb44c}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Resource Files\engine">
       <UniqueIdentifier>{dd0f627e-1b27-4b22-bd33-cc62510e3a5a}</UniqueIdentifier>
     </Filter>
@@ -594,9 +588,6 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="App\dll\soundtouch\COPYING.TXT">
-      <Filter>Resource Files\dll\soundtouch</Filter>
-    </Text>
     <Text Include="App\engine\font\fontawesome\LICENSE.txt">
       <Filter>Resource Files\engine\font\fontawesome</Filter>
     </Text>
@@ -644,9 +635,6 @@
     </Text>
   </ItemGroup>
   <ItemGroup>
-    <None Include="App\dll\soundtouch\SoundTouch_x64.dll">
-      <Filter>Resource Files\dll\soundtouch</Filter>
-    </None>
     <None Include="App\engine\font\fontawesome\fontawesome-brands.otf.zstdcmp">
       <Filter>Resource Files\engine\font\fontawesome</Filter>
     </None>

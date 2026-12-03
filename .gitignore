@@ -125,7 +125,7 @@ tmp/
 # ============================================================
 
 docs/game_design/private_*
-workshop/**/private_*
+workshop/
 
 # ============================================================
 # Private skills (not for public repo)

@@ -9,7 +9,7 @@ RESOURCE_RC="$REPO_ROOT/Ash2/App/Resource.rc"
 # asset_list を再生成
 find "$ASSET_DIR" -type f | sort | while read -r file; do
   rel="${file#$REPO_ROOT/Ash2/App/}"
-  [[ "$rel" == "assets/asset_list" ]] && continue
+  [[ "$rel" == "assets/asset_list" || "$rel" == "assets/LICENSE" ]] && continue
   echo "$rel"
 done > "$ASSET_LIST"
 
