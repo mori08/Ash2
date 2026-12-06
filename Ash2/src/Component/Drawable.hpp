@@ -1,6 +1,7 @@
 #pragma once
 #include <Siv3D.hpp>
 
+#include <array>
 #include <variant>
 
 /// @brief WorldPos / DrawPos を描画範囲のどの点に合わせるか
@@ -44,6 +45,14 @@ struct EllipseFrameDrawable {
   double thickness;
 };
 
+/// @brief 四角形の描画データ（Siv3D の `Quad` に対応）
+struct QuadDrawable {
+  static constexpr size_t kVertexCount = 4;
+  /// 描画位置からの相対座標（px）の頂点。描く順（時計回りか反時計回り）で
+  /// 並べ、辺が交差しないこと
+  std::array<Vec2, kVertexCount> vertices;
+};
+
 /// @brief テクスチャ描画データ
 struct TextureDrawable {
   TextureRegion region;
@@ -63,4 +72,4 @@ struct TextDrawable {
 /// @brief 描画コンポーネント（描画データの variant）
 using Drawable = std::variant<
     RectDrawable, CircleDrawable, ShadowedCircleDrawable, EllipseFrameDrawable,
-    TextureDrawable, TextDrawable>;
+    QuadDrawable, TextureDrawable, TextDrawable>;

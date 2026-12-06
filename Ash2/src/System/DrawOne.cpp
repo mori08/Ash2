@@ -44,6 +44,14 @@ void DrawOne(
             const Ellipse ellipse{screenPos, data.radius.x, data.radius.y};
             ellipse.drawFrame(data.thickness, color);
           },
+          [&screenPos, &color](const QuadDrawable& data) {
+            // 図形なので位置は丸めない
+            const Quad quad{
+                screenPos + data.vertices[0], screenPos + data.vertices[1],
+                screenPos + data.vertices[2], screenPos + data.vertices[3]
+            };
+            quad.draw(color);
+          },
           [&screenPos, &color](const TextureDrawable& data) {
             // 図形は AA が効くので丸めない。テクスチャのみ整数化する
             const Vec2 anchorPos = Math::Round(screenPos + data.drawOffset);
