@@ -25,8 +25,8 @@ class TitlePhase : public IPhase {
   void onAfterPush(entt::registry& registry) override;
 
   /// @brief
-  /// 植物・泡・波紋・火の粉・メニューを更新し、押されたボタンの処理の結果を
-  /// 返す
+  /// 植物・メニュー・選択中の下線・泡・波紋・火の粉を更新し、押されたボタンの
+  /// 処理の結果を返す
   /// @note 泡は最初の呼び出しで1つ出し、以降は設定の間隔（ばらつきあり）で出す
   /// @return 押されたボタンの処理が返す `PhaseCommand`。押されていなければ
   /// `None`
@@ -39,9 +39,14 @@ class TitlePhase : public IPhase {
   void onBeforePop(entt::registry& registry) override;
 
  private:
-  /// @brief 間隔が来たら泡を出し、出ている泡を昇らせ、割れた所に波紋と火の粉を
-  /// 出す
-  void updateBubbles(entt::registry& registry, const FrameData& frameData);
+  /// @brief
+  /// 間隔が来たら泡を出し、選ばれたボタンの周りにも泡を出し、出ている泡を
+  /// 昇らせ、割れた所に波紋と火の粉を出す
+  /// @param focusEntered このフレームに選択が移った先のボタン
+  void updateBubbles(
+      entt::registry& registry, const FrameData& frameData,
+      Optional<entt::entity> focusEntered
+  );
 
   /// 背景（画面全体の矩形）のエンティティ
   entt::entity m_background = entt::null;
@@ -57,6 +62,8 @@ class TitlePhase : public IPhase {
   entt::entity m_menu = entt::null;
   /// 次の泡を出すまでの残り秒数。0 以下になったら出す
   double m_bubbleWait = 0.0;
+  /// 選ばれた瞬間の泡を次に出せるようになるまでの残り秒数。0 以下なら出せる
+  double m_focusBurstWait = 0.0;
   /// ボタンのエンティティ → 押されたときの処理
   HashTable<entt::entity, std::function<PhaseCommand()>> m_actions;
 };

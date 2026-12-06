@@ -97,15 +97,38 @@ std::string MakeSparkToml(const SparkToml& v = {}) {
          v.swayPeriodMax + "\noffscreen_margin = " + v.offscreenMargin + "\n";
 }
 
-/// @brief トップレベルのキーに続けて [bubble] [ripple] [spark] を置いた TOML
-/// を読む
+/// @brief [focus_underline] [focus_burst] テーブルの TOML（正常値）
+std::string MakeFocusToml() {
+  return "[focus_underline]\n"
+         "offset_y = 20.0\n"
+         "half_width = 70.0\n"
+         "thickness = 2.0\n"
+         "grow_duration = 0.25\n"
+         "color = \"#1F1F1F\"\n"
+         "[focus_burst]\n"
+         "count = 8\n"
+         "cooldown = 0.5\n"
+         "offset_x_min = 70.0\n"
+         "offset_x_max = 120.0\n"
+         "pop_offset_y_min = -8.0\n"
+         "pop_offset_y_max = 16.0\n"
+         "rise_min = 15.0\n"
+         "rise_max = 60.0\n"
+         "speed_min = 35.0\n"
+         "speed_max = 75.0\n"
+         "radius_min = 2.5\n"
+         "radius_max = 5.5\n";
+}
+
+/// @brief トップレベルのキーに続けて [bubble] [ripple] [spark] と focus
+/// 系を置いた TOML を読む
 TitleConfig ParseWithBubble(
     const BubbleToml& bubble = {}, const RippleToml& ripple = {},
     const SparkToml& spark = {}
 ) {
   const std::string toml =
       std::string{kTopLevelToml} + MakeBubbleToml(bubble) +
-      MakeRippleToml(ripple) + MakeSparkToml(spark);
+      MakeRippleToml(ripple) + MakeSparkToml(spark) + MakeFocusToml();
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   return TitleConfig::FromToml(reader);
 }
@@ -171,7 +194,26 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
       "sway_amplitude_max = 16.0\n"
       "sway_period_min = 4.5\n"
       "sway_period_max = 7.0\n"
-      "offscreen_margin = 20.0\n";
+      "offscreen_margin = 20.0\n"
+      "[focus_underline]\n"
+      "offset_y = 20.0\n"
+      "half_width = 70.0\n"
+      "thickness = 2.0\n"
+      "grow_duration = 0.25\n"
+      "color = \"#1F1F1F\"\n"
+      "[focus_burst]\n"
+      "count = 8\n"
+      "cooldown = 0.5\n"
+      "offset_x_min = 70.0\n"
+      "offset_x_max = 120.0\n"
+      "pop_offset_y_min = -8.0\n"
+      "pop_offset_y_max = 16.0\n"
+      "rise_min = 15.0\n"
+      "rise_max = 60.0\n"
+      "speed_min = 35.0\n"
+      "speed_max = 75.0\n"
+      "radius_min = 2.5\n"
+      "radius_max = 5.5\n";
   const TOMLReader reader{MemoryViewReader{kToml.data(), kToml.size()}};
   const auto cfg = TitleConfig::FromToml(reader);
   REQUIRE(cfg.logoY == 160.0);
@@ -228,6 +270,23 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
   REQUIRE(cfg.spark.swayPeriod.min == 4.5);
   REQUIRE(cfg.spark.swayPeriod.max == 7.0);
   REQUIRE(cfg.spark.offscreenMargin == 20.0);
+  REQUIRE(cfg.focusUnderline.offsetY == 20.0);
+  REQUIRE(cfg.focusUnderline.halfWidth == 70.0);
+  REQUIRE(cfg.focusUnderline.thickness == 2.0);
+  REQUIRE(cfg.focusUnderline.growDuration == 0.25);
+  REQUIRE(cfg.focusUnderline.color == ColorF{Color{0x1F, 0x1F, 0x1F}});
+  REQUIRE(cfg.focusBurst.count == 8);
+  REQUIRE(cfg.focusBurst.cooldown == 0.5);
+  REQUIRE(cfg.focusBurst.offsetX.min == 70.0);
+  REQUIRE(cfg.focusBurst.offsetX.max == 120.0);
+  REQUIRE(cfg.focusBurst.popOffsetYMin == -8.0);
+  REQUIRE(cfg.focusBurst.popOffsetYMax == 16.0);
+  REQUIRE(cfg.focusBurst.rise.min == 15.0);
+  REQUIRE(cfg.focusBurst.rise.max == 60.0);
+  REQUIRE(cfg.focusBurst.speed.min == 35.0);
+  REQUIRE(cfg.focusBurst.speed.max == 75.0);
+  REQUIRE(cfg.focusBurst.radius.min == 2.5);
+  REQUIRE(cfg.focusBurst.radius.max == 5.5);
 }
 
 TEST_CASE("TitleConfig::FromToml - plant arrays may be omitted") {
@@ -243,21 +302,23 @@ TEST_CASE("TitleConfig::FromToml - plant period of zero throws") {
       "x = 90.0\n"
       "period = 0.0\n"
       "offset = 0.25\n" +
-      MakeBubbleToml() + MakeRippleToml() + MakeSparkToml();
+      MakeBubbleToml() + MakeRippleToml() + MakeSparkToml() + MakeFocusToml();
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }
 
 TEST_CASE("TitleConfig::FromToml - missing bubble table throws") {
   const std::string toml =
-      std::string{kTopLevelToml} + MakeRippleToml() + MakeSparkToml();
+      std::string{kTopLevelToml} + MakeRippleToml() + MakeSparkToml() +
+      MakeFocusToml();
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }
 
 TEST_CASE("TitleConfig::FromToml - missing ripple table throws") {
   const std::string toml =
-      std::string{kTopLevelToml} + MakeBubbleToml() + MakeSparkToml();
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeSparkToml() +
+      MakeFocusToml();
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }
@@ -265,6 +326,7 @@ TEST_CASE("TitleConfig::FromToml - missing ripple table throws") {
 TEST_CASE("TitleConfig::FromToml - missing ripple key throws") {
   const std::string toml =
       std::string{kTopLevelToml} + MakeBubbleToml() + MakeSparkToml() +
+      MakeFocusToml() +
       "[ripple]\n"
       "color = \"#5A5A5A\"\n";
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
@@ -281,7 +343,8 @@ TEST_CASE("TitleConfig::FromToml - non-positive ripple value throws") {
 
 TEST_CASE("TitleConfig::FromToml - missing spark table throws") {
   const std::string toml =
-      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml();
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      MakeFocusToml();
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }
@@ -289,6 +352,7 @@ TEST_CASE("TitleConfig::FromToml - missing spark table throws") {
 TEST_CASE("TitleConfig::FromToml - missing spark key throws") {
   const std::string toml =
       std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      MakeFocusToml() +
       "[spark]\n"
       "color = \"#FFFFFF\"\n";
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
@@ -370,6 +434,46 @@ TEST_CASE("TitleConfig::FromToml - non-positive bubble value throws") {
 TEST_CASE("TitleConfig::FromToml - bubble jitter out of range throws") {
   REQUIRE_THROWS_AS((void)ParseWithBubble({.jitter = "1.0"}), Error);
   REQUIRE_THROWS_AS((void)ParseWithBubble({.jitter = "-0.1"}), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - missing focus tables throw") {
+  const std::string base =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      MakeSparkToml();
+  const TOMLReader reader{MemoryViewReader{base.data(), base.size()}};
+  REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - focus burst min above max throws") {
+  std::string focus = MakeFocusToml();
+  focus.replace(
+      focus.find("pop_offset_y_min = -8.0"), 23, "pop_offset_y_min = 20.0"
+  );
+  const std::string toml =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      MakeSparkToml() + focus;
+  const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
+  REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - focus burst non-positive cooldown throws") {
+  std::string focus = MakeFocusToml();
+  focus.replace(focus.find("cooldown = 0.5"), 14, "cooldown = 0.0");
+  const std::string toml =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      MakeSparkToml() + focus;
+  const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
+  REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - focus burst offset_x min above max throws") {
+  std::string focus = MakeFocusToml();
+  focus.replace(focus.find("offset_x_min = 70.0"), 19, "offset_x_min = 200.0");
+  const std::string toml =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      MakeSparkToml() + focus;
+  const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
+  REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }
 
 TEST_CASE("TitleConfig::FromToml - missing logo_y throws") {

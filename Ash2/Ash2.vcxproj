@@ -136,6 +136,8 @@
     <ClCompile Include="src\System\BubbleSystem.cpp" />
     <ClCompile Include="src\System\RippleSystem.cpp" />
     <ClCompile Include="src\System\SparkSystem.cpp" />
+    <ClCompile Include="src\System\FocusUnderlineSystem.cpp" />
+    <ClCompile Include="src\System\FocusBurstSystem.cpp" />
     <ClCompile Include="src\Factory\StageData.cpp" />
     <ClCompile Include="src\DebugOnly.cpp" />
     <ClCompile Include="src\GameSetup.cpp" />
@@ -215,6 +217,8 @@
     <ClCompile Include="tests\TestBubbleSystem.cpp" />
     <ClCompile Include="tests\TestRippleSystem.cpp" />
     <ClCompile Include="tests\TestSparkSystem.cpp" />
+    <ClCompile Include="tests\TestFocusUnderlineSystem.cpp" />
+    <ClCompile Include="tests\TestFocusBurstSystem.cpp" />
     <ClCompile Include="tests\TestXInputAction.cpp" />
     <ClCompile Include="tests\TestInputDeviceSelector.cpp" />
     <ClCompile Include="tests\TestInputConfig.cpp" />
@@ -483,6 +487,9 @@
     <ClInclude Include="src\Component\Ripple.hpp" />
     <ClInclude Include="src\System\SparkSystem.hpp" />
     <ClInclude Include="src\Component\Spark.hpp" />
+    <ClInclude Include="src\System\FocusUnderlineSystem.hpp" />
+    <ClInclude Include="src\Component\FocusUnderline.hpp" />
+    <ClInclude Include="src\System\FocusBurstSystem.hpp" />
     <ClInclude Include="src\Factory\StageData.hpp" />
     <ClInclude Include="src\Phase\ScenarioPhase.hpp" />
     <ClInclude Include="src\Phase\WaitPhase.hpp" />

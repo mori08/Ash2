@@ -15,7 +15,9 @@
 #include "FrameData.hpp"
 #include "Phase/ScenarioPhase.hpp"
 #include "System/BubbleSystem.hpp"
+#include "System/FocusBurstSystem.hpp"
 #include "System/FocusColorSystem.hpp"
+#include "System/FocusUnderlineSystem.hpp"
 #include "System/MenuSystem.hpp"
 #include "System/PlantSwaySystem.hpp"
 #include "System/RippleSystem.hpp"
@@ -150,6 +152,7 @@ void TitlePhase::onAfterPush(entt::registry& registry) {
   AddButtonLook(registry, quitButton, U"おわる", config);
 
   m_bubbleWait = 0.0;
+  m_focusBurstWait = 0.0;
 
   m_actions.clear();
   // 開始演出は自分の上に積む。演出側が Reset するため、Title は終わりを待たない
@@ -171,10 +174,15 @@ PhaseCommand TitlePhase::update(
     entt::registry& registry, const FrameData& frameData
 ) {
   PlantSwaySystem::Update(registry, frameData.dt);
-  updateBubbles(registry, frameData);
 
-  const auto pressed = MenuSystem::Update(registry, frameData.input, m_menu);
+  const auto [pressed, focusEntered] =
+      MenuSystem::Update(registry, frameData.input, m_menu);
   FocusColorSystem::Update(registry);
+  FocusUnderlineSystem::Update(
+      registry, frameData.dt, focusEntered,
+      registry.ctx().get<TitleConfig>().focusUnderline
+  );
+  updateBubbles(registry, frameData, focusEntered);
 
   if (!pressed) return PhaseCommand::None{};
   const auto it = m_actions.find(*pressed);
@@ -219,7 +227,8 @@ void TitlePhase::onBeforePop(entt::registry& registry) {
 }
 
 void TitlePhase::updateBubbles(
-    entt::registry& registry, const FrameData& frameData
+    entt::registry& registry, const FrameData& frameData,
+    Optional<entt::entity> focusEntered
 ) {
   const auto& config = registry.ctx().get<TitleConfig>();
   const auto& bubble = config.bubble;
@@ -236,6 +245,14 @@ void TitlePhase::updateBubbles(
             1.0 - bubble.intervalJitter, 1.0 + bubble.intervalJitter
         );
     BubbleSystem::Spawn(registry, frameData, bubble, swamp);
+  }
+  // 選択を素早く切り替えても泡が増え続けないよう、間隔を空ける
+  m_focusBurstWait -= frameData.dt;
+  if (focusEntered && m_focusBurstWait <= 0.0) {
+    m_focusBurstWait = config.focusBurst.cooldown;
+    FocusBurstSystem::Spawn(
+        registry, frameData, focusEntered, config.focusBurst, bubble, swamp
+    );
   }
   const auto pops = BubbleSystem::Update(registry, frameData);
 

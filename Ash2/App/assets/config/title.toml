@@ -81,3 +81,29 @@ sway_amplitude_max = 16.0
 sway_period_min = 4.5
 sway_period_max = 7.0
 offscreen_margin = 20.0
+
+# 選択中のボタンの下の線。offset_y はボタンの中心から下へのずれ、half_width は伸びきったときの半幅、
+# thickness は中央の厚み、grow_duration は幅 0 から伸びきるまでの秒数
+[focus_underline]
+offset_y = 20.0
+half_width = 70.0
+thickness = 2.0
+grow_duration = 0.25
+color = "#1F1F1F"
+
+# ボタンが選ばれた瞬間の泡。割れる位置はボタンの中心から offset_x だけ左右のどちらかへ、pop_offset_y の上下へずれる。
+# cooldown は次に出せるようになるまでの秒数。
+# 昇る距離・速さ・半径は奥行きの倍率を掛ける前の値
+[focus_burst]
+count = 3
+cooldown = 0.5
+offset_x_min = 70.0
+offset_x_max = 120.0
+pop_offset_y_min = -8.0
+pop_offset_y_max = 16.0
+rise_min = 15.0
+rise_max = 60.0
+speed_min = 35.0
+speed_max = 75.0
+radius_min = 2.5
+radius_max = 5.5

@@ -92,6 +92,44 @@ struct SparkConfig {
   double offscreenMargin;
 };
 
+/// @brief 選択中のボタンの下線の見た目と伸び方
+struct FocusUnderlineConfig {
+  /// ボタンの中心から下線の中心までの下向きのずれ（px）
+  double offsetY;
+  /// 伸びきったときの半幅（px。0 より大きい）
+  double halfWidth;
+  /// 中央の厚み（px。0 より大きい）
+  double thickness;
+  /// 幅 0 から伸びきるまでの秒数（0 より大きい）
+  double growDuration;
+  /// 下線の色
+  ColorF color;
+};
+
+/// @brief ボタンが選ばれた瞬間に出す泡の出方
+///
+/// 距離・速さ・半径は奥行きの倍率を掛ける前の値。色・奥行きの倍率・割れる
+/// ときの不透明度は `BubbleConfig` と共有する。
+struct FocusBurstConfig {
+  /// 泡の数（0 以上）
+  int32 count;
+  /// 次に出せるようになるまでの秒数（0 より大きい）
+  double cooldown;
+  /// 割れる位置の、ボタンの中心からの横のずれの大きさ（px。左右はランダムに
+  /// 選ぶ）
+  ValueRange offsetX;
+  /// 割れる位置の、ボタンの中心からの縦のずれの下限（px。負が上）
+  double popOffsetYMin;
+  /// 割れる位置の、ボタンの中心からの縦のずれの上限（下限以上）
+  double popOffsetYMax;
+  /// 昇る距離（px）
+  ValueRange rise;
+  /// 昇る速さ（px/秒）
+  ValueRange speed;
+  /// 半径（px）
+  ValueRange radius;
+};
+
 /// @brief タイトル画面の配置・色の設定値
 struct TitleConfig {
   /// ロゴの中心の y 座標（論理座標、px）
@@ -136,9 +174,14 @@ struct TitleConfig {
   RippleConfig ripple;
   /// 泡が割れたときの火の粉の出方と動き
   SparkConfig spark;
+  /// 選択中のボタンの下線の見た目と伸び方
+  FocusUnderlineConfig focusUnderline;
+  /// ボタンが選ばれた瞬間に出す泡の出方
+  FocusBurstConfig focusBurst;
 
   /// @brief TOML からタイトル画面の設定を生成する
   /// @throw Error 必須キーの欠落・型違い、`period` が 0 以下のとき、
-  /// `[bubble]` `[ripple]` `[spark]` の値が不正なとき
+  /// `[bubble]` `[ripple]` `[spark]` `[focus_underline]` `[focus_burst]`
+  /// の値が不正なとき
   [[nodiscard]] static TitleConfig FromToml(const TOMLValue& toml);
 };
