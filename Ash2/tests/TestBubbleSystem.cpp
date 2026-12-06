@@ -120,6 +120,37 @@ TEST_CASE("BubbleSystem::Spawn - farther bubbles are drawn first") {
   }
 }
 
+TEST_CASE("BubbleSystem::SpawnAt - uses the given pop position and values") {
+  entt::registry registry;
+
+  // 水面（100）と下端（400）の中間で、縮小率は 0.35 + 0.65 * 0.5
+  BubbleSystem::SpawnAt(
+      registry, kConfig, kArea,
+      BubbleParam{
+          .popPos = Vec2{123.0, 250.0},
+          .rise = 40.0,
+          .speed = 10.0,
+          .radius = 3.0
+      }
+  );
+
+  const double scale = 0.35 + 0.65 * 0.5;
+  REQUIRE(registry.view<Bubble>().size() == 1);
+  for (const auto [entity, bubble, drawPos, drawable, drawColor] :
+       registry
+           .view<const Bubble, const DrawPos, const Drawable, const DrawColor>()
+           .each()) {
+    REQUIRE(bubble.popY == 250.0);
+    REQUIRE(bubble.depthRate == Approx(0.5));
+    REQUIRE(bubble.speed == Approx(10.0 * scale));
+    REQUIRE(bubble.popAlpha == kConfig.popAlpha);
+    REQUIRE(drawPos.pos.x == 123.0);
+    REQUIRE(drawPos.pos.y - bubble.popY == Approx(40.0 * scale));
+    REQUIRE(std::get<CircleDrawable>(drawable).radius == Approx(3.0 * scale));
+    REQUIRE(drawColor.color == ColorF{0.1, 0.2, 0.3, 0.0});
+  }
+}
+
 TEST_CASE("BubbleSystem::Update - bubble rises by speed times dt") {
   entt::registry registry;
   const auto bubble = MakeBubble(registry);

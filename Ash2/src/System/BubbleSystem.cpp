@@ -5,17 +5,15 @@
 #include "Component/DrawPos.hpp"
 #include "Component/Drawable.hpp"
 
-namespace {
-
-/// @brief popPos で割れる泡を作る
-void CreateBubble(
+void BubbleSystem::SpawnAt(
     entt::registry& registry, const BubbleConfig& config, const RectF& area,
-    const Vec2& popPos
+    const BubbleParam& param
 ) {
+  const Vec2& popPos = param.popPos;
   // 水面（area の上端）で farScale、下端で 1
   const double depthRate = (popPos.y - area.y) / area.h;
   const double scale = Math::Lerp(config.farScale, 1.0, depthRate);
-  const double startY = popPos.y + config.rise * scale;
+  const double startY = popPos.y + param.rise * scale;
 
   const auto entity = registry.create();
   registry.emplace<Bubble>(
@@ -24,7 +22,7 @@ void CreateBubble(
           .popY = popPos.y,
           .startY = startY,
           .depthRate = depthRate,
-          .speed = config.speed * scale,
+          .speed = param.speed * scale,
           .popAlpha = config.popAlpha
       }
   );
@@ -38,14 +36,12 @@ void CreateBubble(
       }
   );
   registry.emplace<Drawable>(
-      entity, CircleDrawable{.radius = config.radius * scale}
+      entity, CircleDrawable{.radius = param.radius * scale}
   );
   registry.emplace<DrawColor>(
       entity, DrawColor{.color = ColorF{config.color, 0.0}}
   );
 }
-
-}  // namespace
 
 void BubbleSystem::Spawn(
     entt::registry& registry, const FrameData& frameData,
@@ -55,7 +51,15 @@ void BubbleSystem::Spawn(
       frameData.random.range(area.x, area.x + area.w),
       frameData.random.range(area.y + config.popMargin, area.y + area.h)
   };
-  CreateBubble(registry, config, area, popPos);
+  SpawnAt(
+      registry, config, area,
+      BubbleParam{
+          .popPos = popPos,
+          .rise = config.rise,
+          .speed = config.speed,
+          .radius = config.radius
+      }
+  );
 }
 
 Array<BubblePop> BubbleSystem::Update(

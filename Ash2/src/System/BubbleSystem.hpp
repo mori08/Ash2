@@ -14,6 +14,18 @@ struct BubblePop {
   double depthRate;
 };
 
+/// @brief 泡ごとに変わる値（奥行きの倍率を掛ける前）
+struct BubbleParam {
+  /// 割れる位置（画面座標、px）
+  Vec2 popPos;
+  /// 昇る距離（px）
+  double rise;
+  /// 昇る速さ（px/秒）
+  double speed;
+  /// 半径（px）
+  double radius;
+};
+
 /// @brief 泡を生み、昇らせ、割れたら消すシステム
 class BubbleSystem {
  public:
@@ -23,6 +35,16 @@ class BubbleSystem {
   static void Spawn(
       entt::registry& registry, const FrameData& frameData,
       const BubbleConfig& config, const RectF& area
+  );
+
+  /// @brief 割れる位置などを指定して泡を1つ作る
+  /// @param area 沼の範囲（上端が水面、下端が画面の下端）
+  /// @param param 泡ごとの値。距離・速さ・半径には奥行きの倍率を掛ける
+  /// @note 色・奥行きの倍率・割れるときの不透明度は `config` を使う。
+  /// `param.popPos` は `area` の縦の範囲内であること
+  static void SpawnAt(
+      entt::registry& registry, const BubbleConfig& config, const RectF& area,
+      const BubbleParam& param
   );
 
   /// @brief 泡を昇らせ、濃さを変え、割れた泡を消す
