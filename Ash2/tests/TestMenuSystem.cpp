@@ -56,9 +56,9 @@ TEST_CASE("MenuSystem - cursor moved onto a button focuses it") {
   entt::registry registry;
   const auto m = MakeMenu(registry);
 
-  const auto pressed = MenuSystem::Update(registry, Moved(kLowerPos), m.menu);
+  const auto result = MenuSystem::Update(registry, Moved(kLowerPos), m.menu);
 
-  REQUIRE_FALSE(pressed.has_value());
+  REQUIRE_FALSE(result.pressed.has_value());
   REQUIRE(IsFocused(registry, m.lower));
   REQUIRE_FALSE(IsFocused(registry, m.upper));
 }
@@ -136,10 +136,10 @@ TEST_CASE("MenuSystem - confirm without focus returns none") {
   entt::registry registry;
   const auto m = MakeMenu(registry);
 
-  const auto pressed =
+  const auto result =
       MenuSystem::Update(registry, InputState{.confirmDown = true}, m.menu);
 
-  REQUIRE_FALSE(pressed.has_value());
+  REQUIRE_FALSE(result.pressed.has_value());
 }
 
 TEST_CASE("MenuSystem - confirm with focus returns the focused button") {
@@ -147,11 +147,11 @@ TEST_CASE("MenuSystem - confirm with focus returns the focused button") {
   const auto m = MakeMenu(registry);
   (void)MenuSystem::Update(registry, Moved(kLowerPos), m.menu);
 
-  const auto pressed =
+  const auto result =
       MenuSystem::Update(registry, InputState{.confirmDown = true}, m.menu);
 
-  REQUIRE(pressed.has_value());
-  REQUIRE(*pressed == m.lower);
+  REQUIRE(result.pressed.has_value());
+  REQUIRE(*result.pressed == m.lower);
 }
 
 TEST_CASE(
@@ -164,12 +164,12 @@ TEST_CASE(
       registry, InputState{.navigate = NavDirection::Down}, m.menu
   );
 
-  const auto pressed = MenuSystem::Update(
+  const auto result = MenuSystem::Update(
       registry, InputState{.pointerPos = kLowerPos, .clickDown = true}, m.menu
   );
 
-  REQUIRE(pressed.has_value());
-  REQUIRE(*pressed == m.lower);
+  REQUIRE(result.pressed.has_value());
+  REQUIRE(*result.pressed == m.lower);
   REQUIRE(IsFocused(registry, m.lower));
   REQUIRE_FALSE(IsFocused(registry, m.upper));
 }
@@ -178,18 +178,18 @@ TEST_CASE("MenuSystem - click on empty space returns none") {
   entt::registry registry;
   const auto m = MakeMenu(registry);
 
-  const auto pressed = MenuSystem::Update(
+  const auto result = MenuSystem::Update(
       registry, InputState{.pointerPos = kNowhere, .clickDown = true}, m.menu
   );
 
-  REQUIRE_FALSE(pressed.has_value());
+  REQUIRE_FALSE(result.pressed.has_value());
 }
 
 TEST_CASE("MenuSystem - move and click in the same frame updates focus first") {
   entt::registry registry;
   const auto m = MakeMenu(registry);
 
-  const auto pressed = MenuSystem::Update(
+  const auto result = MenuSystem::Update(
       registry,
       InputState{
           .pointerPos = kLowerPos,
@@ -199,9 +199,73 @@ TEST_CASE("MenuSystem - move and click in the same frame updates focus first") {
       m.menu
   );
 
-  REQUIRE(pressed.has_value());
-  REQUIRE(*pressed == m.lower);
+  REQUIRE(result.pressed.has_value());
+  REQUIRE(*result.pressed == m.lower);
   REQUIRE(IsFocused(registry, m.lower));
+}
+
+TEST_CASE("MenuSystem - focus moving to another button reports it") {
+  entt::registry registry;
+  const auto m = MakeMenu(registry);
+  (void)MenuSystem::Update(registry, Moved(kUpperPos), m.menu);
+
+  const auto result = MenuSystem::Update(registry, Moved(kLowerPos), m.menu);
+
+  REQUIRE(result.focusEntered.has_value());
+  REQUIRE(*result.focusEntered == m.lower);
+}
+
+TEST_CASE("MenuSystem - focus appearing from none reports the button") {
+  entt::registry registry;
+  const auto m = MakeMenu(registry);
+
+  const auto result = MenuSystem::Update(registry, Moved(kUpperPos), m.menu);
+
+  REQUIRE(result.focusEntered.has_value());
+  REQUIRE(*result.focusEntered == m.upper);
+}
+
+TEST_CASE("MenuSystem - focus cleared to none reports nothing") {
+  entt::registry registry;
+  const auto m = MakeMenu(registry);
+  (void)MenuSystem::Update(registry, Moved(kUpperPos), m.menu);
+
+  const auto result = MenuSystem::Update(registry, Moved(kNowhere), m.menu);
+
+  REQUIRE_FALSE(result.focusEntered.has_value());
+}
+
+TEST_CASE("MenuSystem - moving within the same button reports nothing") {
+  entt::registry registry;
+  const auto m = MakeMenu(registry);
+  (void)MenuSystem::Update(registry, Moved(kUpperPos), m.menu);
+
+  // 同じボタンの上でカーソルが動いた
+  const auto result =
+      MenuSystem::Update(registry, Moved(kUpperPos + Vec2{5.0, 5.0}), m.menu);
+
+  REQUIRE_FALSE(result.focusEntered.has_value());
+  REQUIRE(IsFocused(registry, m.upper));
+}
+
+TEST_CASE("MenuSystem - leaving and returning in one frame reports nothing") {
+  entt::registry registry;
+  const auto m = MakeMenu(registry);
+  (void)MenuSystem::Update(registry, Moved(kUpperPos), m.menu);
+
+  // 移動で下へ選択が移り、クリックで上へ戻る
+  const auto result = MenuSystem::Update(
+      registry,
+      InputState{
+          .pointerPos = kUpperPos,
+          .navigate = NavDirection::Down,
+          .clickDown = true,
+      },
+      m.menu
+  );
+
+  REQUIRE_FALSE(result.focusEntered.has_value());
+  REQUIRE(IsFocused(registry, m.upper));
 }
 
 TEST_CASE("MenuSystem - does not touch Focused of another menu") {

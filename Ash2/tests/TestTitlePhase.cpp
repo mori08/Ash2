@@ -7,6 +7,7 @@
 #include "Component/DrawPos.hpp"
 #include "Component/Drawable.hpp"
 #include "Component/FocusColor.hpp"
+#include "Component/FocusUnderline.hpp"
 #include "Component/Hierarchy.hpp"
 #include "Component/Menu.hpp"
 #include "Component/Ripple.hpp"
@@ -15,6 +16,7 @@
 #include "FrameData.hpp"
 #include "Phase/TitlePhase.hpp"
 #include "System/BubbleSystem.hpp"
+#include "System/HierarchySystem.hpp"
 #include "System/RippleSystem.hpp"
 #include "System/SparkSystem.hpp"
 
@@ -26,10 +28,13 @@ const ColorF kSurfaceLineColor{0.1};
 const ColorF kPlantColor{0.3};
 const ColorF kButtonNormalColor{0.5};
 const ColorF kButtonFocusedColor{0.1, 0.2, 0.3};
+const ColorF kUnderlineColor{0.25, 0.5, 0.75};
 constexpr double kBubbleInterval = 1.0;
 
 /// @brief TitleConfig を ctx に積んだ registry で TitlePhase を push 済みにする
 void PushTitle(entt::registry& registry, TitlePhase& phase) {
+  // 本番と同じく、破棄で親子のつながりを外す
+  HierarchySystem::Connect(registry);
   registry.ctx().emplace<TitleConfig>(TitleConfig{
       .logoY = 160.0,
       .menuY = 440.0,
@@ -72,17 +77,37 @@ void PushTitle(entt::registry& registry, TitlePhase& phase) {
               .thickness = 2.0,
               .farScale = 0.35,
           },
-      .spark = {
-          .color = ColorF{1.0},
-          .shadowColor = ColorF{1.0, 0.25, 0.05},
-          .radius = 2.0,
-          .blur = 10.0,
-          .spread = 2.0,
-          .farScale = 0.35,
-          .riseSpeed = {.min = 25.0, .max = 40.0},
-          .swayAmplitude = {.min = 8.0, .max = 16.0},
-          .swayPeriod = {.min = 4.5, .max = 7.0},
-          .offscreenMargin = 20.0,
+      .spark =
+          {
+              .color = ColorF{1.0},
+              .shadowColor = ColorF{1.0, 0.25, 0.05},
+              .radius = 2.0,
+              .blur = 10.0,
+              .spread = 2.0,
+              .farScale = 0.35,
+              .riseSpeed = {.min = 25.0, .max = 40.0},
+              .swayAmplitude = {.min = 8.0, .max = 16.0},
+              .swayPeriod = {.min = 4.5, .max = 7.0},
+              .offscreenMargin = 20.0,
+          },
+      .focusUnderline =
+          {
+              .offsetY = 20.0,
+              .halfWidth = 70.0,
+              .thickness = 2.0,
+              .growDuration = 0.25,
+              .color = kUnderlineColor,
+          },
+      // 泡と同じく、途中で割れて数が変わらないよう遅くする
+      .focusBurst = {
+          .count = 8,
+          .cooldown = 0.5,
+          .offsetX = {.min = 70.0, .max = 120.0},
+          .popOffsetYMin = -8.0,
+          .popOffsetYMax = 16.0,
+          .rise = {.min = 1.0e6, .max = 1.0e6},
+          .speed = {.min = 1.0, .max = 1.0},
+          .radius = {.min = 2.5, .max = 5.5},
       },
   });
   phase.onAfterPush(registry);
@@ -240,6 +265,60 @@ TEST_CASE("TitlePhase::update - navigate focuses the start button") {
   REQUIRE(registry.all_of<Focused>(start));
   REQUIRE(registry.get<DrawColor>(start).color == kButtonFocusedColor);
   REQUIRE(registry.get<DrawColor>(quit).color == kButtonNormalColor);
+}
+
+TEST_CASE("TitlePhase::update - focusing a button adds an underline to it") {
+  entt::registry registry;
+  TitlePhase phase;
+  PushTitle(registry, phase);
+  REQUIRE(registry.view<FocusUnderline>().empty());
+
+  (void)phase.update(
+      registry, WithInput(InputState{.navigate = NavDirection::Down})
+  );
+
+  const auto start = FindButton(registry, U"はじめる");
+  REQUIRE(registry.view<FocusUnderline>().size() == 1);
+  for (const auto entity : registry.view<FocusUnderline>()) {
+    REQUIRE(registry.get<Hierarchy>(entity).parent() == start);
+    REQUIRE(registry.get<DrawColor>(entity).color == kUnderlineColor);
+  }
+}
+
+TEST_CASE("TitlePhase::update - focusing a button spawns burst bubbles") {
+  entt::registry registry;
+  TitlePhase phase;
+  PushTitle(registry, phase);
+
+  (void)phase.update(
+      registry, WithInput(InputState{.navigate = NavDirection::Down})
+  );
+
+  // 周期の泡が1つと、選択の泡が8つ
+  REQUIRE(registry.view<Bubble>().size() == 9);
+}
+
+TEST_CASE("TitlePhase::update - burst bubbles wait for the cooldown") {
+  entt::registry registry;
+  TitlePhase phase;
+  PushTitle(registry, phase);
+  (void)phase.update(
+      registry, WithInput(InputState{.navigate = NavDirection::Down})
+  );
+  const size_t afterFirst = registry.view<Bubble>().size();
+
+  // クールダウン（0.5 秒）の間に選択を切り替えても、泡は増えない
+  (void)phase.update(
+      registry, WithInput(InputState{.navigate = NavDirection::Down})
+  );
+  REQUIRE(registry.view<Bubble>().size() == afterFirst);
+
+  // クールダウンが明けた後の切り替えでは、選択の泡が出る
+  (void)phase.update(
+      registry,
+      FrameData{.dt = 0.6, .input = InputState{.navigate = NavDirection::Up}}
+  );
+  REQUIRE(registry.view<Bubble>().size() >= afterFirst + 8);
 }
 
 TEST_CASE("TitlePhase::update - clicking start returns Push") {

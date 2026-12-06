@@ -119,6 +119,39 @@ ParseTableArray(const TOMLValue& toml, StringView key, ParseFn parse) {
   };
 }
 
+[[nodiscard]] FocusUnderlineConfig ParseFocusUnderline(const TOMLValue& toml) {
+  const TomlTable t{TomlMember(toml, U"focus_underline")};
+  return FocusUnderlineConfig{
+      .offsetY = t.get<double>(U"offset_y"),
+      .halfWidth = ParsePositive(t, U"選択の下線", U"half_width"),
+      .thickness = ParsePositive(t, U"選択の下線", U"thickness"),
+      .growDuration = ParsePositive(t, U"選択の下線", U"grow_duration"),
+      .color = t.get<ColorF>(U"color"),
+  };
+}
+
+[[nodiscard]] FocusBurstConfig ParseFocusBurst(const TOMLValue& toml) {
+  const TomlTable t{TomlMember(toml, U"focus_burst")};
+  const FocusBurstConfig burst{
+      .count = t.get<int32>(U"count"),
+      .cooldown = ParsePositive(t, U"選択の泡", U"cooldown"),
+      .offsetX = ParseRange(t, U"選択の泡", U"offset_x"),
+      .popOffsetYMin = t.get<double>(U"pop_offset_y_min"),
+      .popOffsetYMax = t.get<double>(U"pop_offset_y_max"),
+      .rise = ParseRange(t, U"選択の泡", U"rise"),
+      .speed = ParseRange(t, U"選択の泡", U"speed"),
+      .radius = ParseRange(t, U"選択の泡", U"radius"),
+  };
+  if (burst.count < 0) {
+    throw Error{U"選択の泡の count が負"};
+  }
+  // 縦のずれは負を含むため ParseRange を使えない
+  if (burst.popOffsetYMin > burst.popOffsetYMax) {
+    throw Error{U"選択の泡の pop_offset_y の下限が上限を超えている"};
+  }
+  return burst;
+}
+
 }  // namespace
 
 TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
@@ -147,5 +180,7 @@ TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
       .bubble = ParseBubble(toml),
       .ripple = ParseRipple(toml),
       .spark = ParseSpark(toml),
+      .focusUnderline = ParseFocusUnderline(toml),
+      .focusBurst = ParseFocusBurst(toml),
   };
 }

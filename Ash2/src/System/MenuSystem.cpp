@@ -82,12 +82,14 @@ entt::entity DestinationOf(const Button& button, NavDirection direction) {
 
 }  // namespace
 
-Optional<entt::entity> MenuSystem::Update(
+MenuResult MenuSystem::Update(
     entt::registry& registry, const InputState& input, entt::entity menuEntity
 ) {
   if (!registry.valid(menuEntity) || !registry.all_of<Menu>(menuEntity)) {
     throw Error{U"menuEntity が Menu を持たない"};
   }
+
+  const entt::entity focusedAtStart = FindFocused(registry, menuEntity);
 
   if (input.pointerMoved) {
     Focus(
@@ -125,5 +127,12 @@ Optional<entt::entity> MenuSystem::Update(
     }
   }
 
-  return pressed;
+  // Focus() は1フレームに何度も呼ばれうるため、最初と最後だけを比べる
+  const entt::entity focusedAtEnd = FindFocused(registry, menuEntity);
+  Optional<entt::entity> focusEntered = none;
+  if (focusedAtEnd != entt::null && focusedAtEnd != focusedAtStart) {
+    focusEntered = focusedAtEnd;
+  }
+
+  return MenuResult{.pressed = pressed, .focusEntered = focusEntered};
 }
