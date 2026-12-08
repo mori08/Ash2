@@ -15,7 +15,7 @@ review:
 
 - 条件：新しい `.cpp` / `.hpp` ファイルを追加するとき
 
-ビルド前に `Ash2.vcxproj` と `Ash2.vcxproj.filters` の編集も必要。
+ビルド前に `Ash2.vcxproj` にも登録する。
 
 ## s3d の優先使用
 

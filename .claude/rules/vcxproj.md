@@ -1,41 +1,21 @@
 ---
 paths:
   - "Ash2/*.vcxproj"
-  - "Ash2/*.vcxproj.filters"
 ---
 
 # .vcxproj の編集
 
-`Ash2.vcxproj` は400行超の XML。ファイル全体を読まず、Grep で対象箇所だけ探すこと。
+`Ash2.vcxproj` は全体を読まず、Grep で対象箇所だけ探す。
 
-## ヘッダーファイル（.hpp）を追加するとき
+## ファイルを追加するとき
 
-2つのファイルを編集する必要がある。
+同じ種類の項目の並びに1行追記する。`.vcxproj.filters` は作らない。
 
-### Ash2.vcxproj
-
-`ClInclude` で検索して追記する。
-
-```xml
-<ItemGroup>
-  <ClInclude Include="stdafx.h" />
-  <ClInclude Include="NewFile.hpp" />  <!-- ここに追加 -->
-</ItemGroup>
-```
-
-### Ash2.vcxproj.filters
-
-`ClInclude` で検索して追記する。
-
-```xml
-<ClInclude Include="NewFile.hpp">
-  <Filter>Header Files</Filter>
-</ClInclude>
-```
-
-## ソースファイル（.cpp）を追加するとき
-
-`ClCompile` で検索して同様に追記する。
+| 種類 | 検索語 | 記入例 |
+|------|--------|--------|
+| ヘッダー | `ClInclude` | `<ClInclude Include="src\<Dir>\NewFile.hpp" />` |
+| ソース | `ClCompile Include="src` | `<ClCompile Include="src\<Dir>\NewFile.cpp" />` |
+| テスト | `ClCompile Include="tests` | `<ClCompile Include="tests\Test<対象名>.cpp" />` |
 
 ## コンパイラフラグを変更するとき
 
