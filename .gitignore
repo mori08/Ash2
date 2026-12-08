@@ -26,9 +26,8 @@ ipch/
 *.VC.VC.opendb
 
 # Build output directories
-[Dd]ebug/
+Intermediate/
 [Dd]ebugPublic/
-[Rr]elease/
 [Rr]eleases/
 x64/
 x86/
