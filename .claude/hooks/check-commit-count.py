@@ -20,8 +20,10 @@ if count > 1:
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "additionalContext":
-                f"警告: main..HEAD に {count} 件のコミットがあります。"
-                "GIT.md のルール: 軽微な修正は直前のコミットに squash してから push すること。"
+                f"確認: main..HEAD に {count} 件のコミットがあります。"
+                "GIT.md の「コミットの整理」に沿っているか確認すること"
+                "（論理的に異なる変更は別コミットのままでよい。"
+                "typo・lint・ビルドエラーなど軽微な修正だけ直前の関連コミットにまとめる）。"
         }
     }))
 

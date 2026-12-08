@@ -7,7 +7,7 @@
           {
             "type": "command",
             "if": "Bash(git push*)",
-            "command": "python .claude/hooks/check-commit-count.py",
+            "command": "if python3 --version >/dev/null 2>&1; then python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-commit-count.py\"; else python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-commit-count.py\"; fi",
             "statusMessage": "コミット数を確認中..."
           }
         ]
