@@ -1,8 +1,7 @@
 #include <Siv3D.hpp>
 
-#include "GameSetup.hpp"
+#include "Setup/GameSetup.hpp"
 
-#include "Asset.hpp"
 #include "Config/AnimationData.hpp"
 #include "Config/ArenaConfig.hpp"
 #include "Config/EnemyConfig.hpp"
@@ -10,14 +9,15 @@
 #include "Config/PlayerConfig.hpp"
 #include "Config/ScenarioData.hpp"
 #include "Config/TitleConfig.hpp"
-#include "DebugOnly.hpp"
+#include "Debug/DebugOnly.hpp"
 #include "Factory/StageData.hpp"
 #include "Phase/PhaseLoaders.hpp"
 #include "Phase/TitlePhase.hpp"
+#include "Setup/Asset.hpp"
+#include "Setup/WindowPreset.hpp"
 #include "System/HierarchySystem.hpp"
 #include "System/NameLookup.hpp"
 #include "UiFonts.hpp"
-#include "WindowPreset.hpp"
 
 namespace {
 /// ゲームが描画に使う論理座標の大きさ（px）

@@ -4,7 +4,7 @@
 #include <entt/entt.hpp>
 
 #include "Config/TitleConfig.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "System/BubbleSystem.hpp"
 
 /// @brief 泡が割れた所に火の粉を出し、昇らせ、画面の上に出たら消すシステム

@@ -7,7 +7,7 @@
 #include "Component/Drawable.hpp"
 #include "Component/Spark.hpp"
 #include "Config/TitleConfig.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "System/SparkSystem.hpp"
 
 namespace {

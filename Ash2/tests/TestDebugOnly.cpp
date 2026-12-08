@@ -4,7 +4,7 @@
 
 #include <ThirdParty/Catch2/catch.hpp>
 
-#include "DebugOnly.hpp"
+#include "Debug/DebugOnly.hpp"
 
 namespace {
 

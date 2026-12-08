@@ -13,7 +13,7 @@
 #include "Component/Velocity.hpp"
 #include "Component/WorldPos.hpp"
 #include "Config/EnemyConfig.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "System/EnemySystem.hpp"
 #include "System/MotionSystem.hpp"
 

@@ -2,7 +2,7 @@
 
 #include "Component/DrawPos.hpp"
 #include "Component/Drawable.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "Phase/TestMenuPhase.hpp"
 #include "System/BattleSystem.hpp"
 #include "UiFonts.hpp"

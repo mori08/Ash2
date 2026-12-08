@@ -6,7 +6,7 @@
 #include "Component/SpriteAnimation.hpp"
 #include "Component/WorldPos.hpp"
 #include "Config/AnimationData.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "System/AnimationSystem.hpp"
 #include "UiFonts.hpp"
 

@@ -47,15 +47,18 @@
 ```
 Ash2/src/
 ├── Main.cpp              # エントリポイント・ゲームループ
-├── GameSetup.hpp/.cpp    # Siv3D 側・registry 側の初期化・アニメーション設定読み込み
-├── Asset.hpp             # アセット登録・パス解決ユーティリティ
-├── FrameData.hpp         # フレームごとの更新データ（dt + InputState + RandomSource）
-├── RandomSource.hpp      # 乱数の取り出し口（エンジンは所有しない）
 ├── Screen.hpp            # 床原点とワールド座標から画面座標への変換
 ├── UiFonts.hpp           # UI フォントの FontAsset キーと登録
-├── WindowPreset.hpp      # ウィンドウサイズのプリセットと適用
-├── Debug.hpp             # APP_LOG マクロ等のデバッグ用ユーティリティ
-├── DebugOnly.hpp/.cpp    # Debug ビルドにのみ存在する機能とそのキー判定
+├── Setup/                # 起動時の初期化
+│   ├── GameSetup.hpp/.cpp    # Siv3D 側・registry 側の初期化・アニメーション設定読み込み
+│   ├── Asset.hpp             # アセット登録・パス解決ユーティリティ
+│   └── WindowPreset.hpp      # ウィンドウサイズのプリセットと適用
+├── Debug/                # デバッグ用機能
+│   ├── Debug.hpp             # APP_LOG マクロ等のデバッグ用ユーティリティ
+│   └── DebugOnly.hpp/.cpp    # Debug ビルドにのみ存在する機能とそのキー判定
+├── Frame/                # フレームごとのデータ
+│   ├── FrameData.hpp         # フレームごとの更新データ（dt + InputState + RandomSource）
+│   └── RandomSource.hpp      # 乱数の取り出し口（エンジンは所有しない）
 ├── Component/            # ECS コンポーネント（データのみ）
 ├── Config/               # TOML 設定データ（FromToml 付き構造体）と、それが持つ enum
 ├── Input/                # 入力抽象化

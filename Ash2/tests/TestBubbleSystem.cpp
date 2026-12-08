@@ -7,7 +7,7 @@
 #include "Component/DrawPos.hpp"
 #include "Component/Drawable.hpp"
 #include "Config/TitleConfig.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "System/BubbleSystem.hpp"
 
 namespace {
