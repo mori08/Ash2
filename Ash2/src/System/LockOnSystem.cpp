@@ -11,7 +11,7 @@
 #include "Component/LocalOffset.hpp"
 #include "Component/LockOn.hpp"
 #include "Component/WorldPos.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "Screen.hpp"
 
 namespace {

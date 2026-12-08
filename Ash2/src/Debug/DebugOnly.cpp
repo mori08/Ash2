@@ -1,4 +1,4 @@
-#include "DebugOnly.hpp"
+#include "Debug/DebugOnly.hpp"
 
 #ifdef _DEBUG
 
@@ -7,8 +7,8 @@
 #include <cstdlib>
 #include <iostream>
 
-#include "Debug.hpp"
-#include "GameSetup.hpp"
+#include "Debug/Debug.hpp"
+#include "Setup/GameSetup.hpp"
 #include "System/DebugDrawSystem.hpp"
 
 #define CATCH_CONFIG_RUNNER

@@ -4,7 +4,7 @@
 
 #include "Component/FadeOut.hpp"
 #include "Component/Projectile.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "System/AnimationSystem.hpp"
 #include "System/AttachmentSystem.hpp"
 #include "System/BoundarySystem.hpp"

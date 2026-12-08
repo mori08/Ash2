@@ -23,7 +23,7 @@
 #include "Component/WorldPos.hpp"
 #include "Config/AnimationData.hpp"
 #include "Config/PlayerConfig.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "System/AttachmentSystem.hpp"
 #include "System/HierarchySystem.hpp"
 #include "System/HitSystem.hpp"

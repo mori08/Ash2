@@ -1,7 +1,7 @@
 #ifdef _DEBUG
 #include <ThirdParty/Catch2/catch.hpp>
 
-#include "RandomSource.hpp"
+#include "Frame/RandomSource.hpp"
 
 // 誤用（nullptr・代入・一時オブジェクト・引数の書き忘れ）はコンパイルで防がれる
 static_assert(!std::is_constructible_v<RandomSource, std::nullptr_t>);

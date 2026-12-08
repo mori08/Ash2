@@ -4,7 +4,7 @@
 #include <entt/entt.hpp>
 
 #include "Config/TitleConfig.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 
 /// @brief ボタンが選ばれた瞬間に、そのボタンの周りで泡を出すシステム
 class FocusBurstSystem {

@@ -9,7 +9,7 @@
 #include "Factory/EnemyFactory.hpp"
 #include "Factory/PlayerFactory.hpp"
 #include "Factory/StageData.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "Phase/StageClearPhase.hpp"
 #include "Phase/StageGameOverPhase.hpp"
 #include "System/BattleSystem.hpp"

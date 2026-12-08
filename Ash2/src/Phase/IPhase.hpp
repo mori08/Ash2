@@ -7,7 +7,7 @@
 #include <type_traits>
 #include <variant>
 
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 
 class IPhase;
 

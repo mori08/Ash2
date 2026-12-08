@@ -13,7 +13,7 @@
 #include "Component/Ripple.hpp"
 #include "Component/Spark.hpp"
 #include "Config/TitleConfig.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "Phase/TitlePhase.hpp"
 #include "System/BubbleSystem.hpp"
 #include "System/HierarchySystem.hpp"

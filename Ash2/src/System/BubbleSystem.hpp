@@ -4,7 +4,7 @@
 #include <entt/entt.hpp>
 
 #include "Config/TitleConfig.hpp"
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 
 /// @brief 泡が割れたことの知らせ
 struct BubblePop {

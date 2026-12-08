@@ -2,7 +2,7 @@
 #include <ThirdParty/Catch2/catch.hpp>
 #include <entt/entt.hpp>
 
-#include "FrameData.hpp"
+#include "Frame/FrameData.hpp"
 #include "Phase/WaitPhase.hpp"
 
 TEST_CASE("WaitPhase - returns None before duration elapses") {
