@@ -51,16 +51,20 @@ Catch2 の出力はターミナルに直接表示される。
 ```cpp
 #ifdef _DEBUG
 #include <ThirdParty/Catch2/catch.hpp>
-#include "WorldPos.hpp"
 
-TEST_CASE("WorldPos::ToScreen - far objects have smaller y")
-{
-    // 奥にあるものほどy座標が小さい
-    REQUIRE(...);
+#include "Component/WorldPos.hpp"
+
+TEST_CASE("WorldPos::ToScreen - far objects have smaller y") {
+  // 奥にあるものほどy座標が小さい
+  WorldPos near{.w = 0.0, .h = 0.0, .d = 100.0};
+  WorldPos far{.w = 0.0, .h = 0.0, .d = 500.0};
+  REQUIRE(near.toScreen().y > far.toScreen().y);
 }
 
 #endif
 ```
+
+（`tests/TestWorldPos.cpp` の冒頭より）
 
 ### 準備コードの共通化
 
@@ -75,20 +79,11 @@ Config のように全フィールドの初期化が要るものは、既定値�
 
 `#ifdef _DEBUG` で囲むことで、Release ビルドにはテストコードが含まれない。
 
-## ログ出力の禁止
+## ログ出力
 
-テストから呼ばれるコードに `APP_LOG`（`Console <<`）が含まれていると、Siv3D が
-コンソールウィンドウを自動で開き、Catch2 の出力がそのウィンドウに吸われて
-`run-tests.sh` 側に届かなくなる。
+`ASH2_RUN_TESTS` 実行時は `APP_LOG` が無効化されるため、テストから呼ばれる
+実装コードに `APP_LOG` があってもよい（`DebugOnly.cpp` が `AppDebug::testMode` を
+立て、`Debug.hpp` の `APP_LOG` がそれを見て何もしなくなる）。
 
-テストコードおよびテストから呼ばれる実装コードでは `APP_LOG` を使わないこと。
-
-### `AppDebug::testMode` による自動無効化
-
-`Debug.hpp` は `AppDebug::testMode` フラグを持ち、テスト実行時に `APP_LOG` を
-自動的に無効化する。`DebugOnly.cpp` が `ASH2_RUN_TESTS` 環境変数を検出すると
-`AppDebug::testMode = true` をセットするため、**ゲームコード側に `APP_LOG` が
-残っていてもテスト時にコンソールウィンドウは開かない。**
-
-ただし、新たにシステムクラス（`System/` 配下）を実装するとき、テストから直接
-呼ばれる実装に `APP_LOG` を追加する際は、このフラグの存在を念頭に置くこと。
+`Console <<` を直接書くとこの仕組みを通らず、Siv3D がコンソールウィンドウを開いて
+Catch2 の出力が `run-tests.sh` 側に届かなくなる。ログは必ず `APP_LOG` 経由で出すこと。
