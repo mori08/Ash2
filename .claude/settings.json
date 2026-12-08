@@ -24,8 +24,10 @@
       "Bash(./tools/run.sh *)",
       "Bash(./tools/run-cdb.sh *)",
       "Bash(./tools/read-dump.sh *)",
+      "Bash(./tools/capture.sh *)",
       "Edit(tmp/*)",
-      "Bash(rm tmp/*)"
+      "Bash(rm tmp/*)",
+      "Bash(rm -f tmp/*)"
     ]
   }
 }
