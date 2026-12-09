@@ -21,6 +21,7 @@ LOG_DIR="$REPO_ROOT/logs"
 DUMP="$LOG_DIR/crash.dmp"
 CDB_LOG="$LOG_DIR/cdb.log"
 SCREENSHOT_DIR="$REPO_ROOT/Ash2/App/screenshots"
+MAX_FRAMES=50
 
 if [[ ! -f "$EXE" ]]; then
   echo "ERROR: 実行ファイルが見つかりません: $EXE"
@@ -44,12 +45,13 @@ rm -f "$DUMP"
 rm -f "$SCREENSHOT_DIR"/*.png
 
 # 止まったときの処理（全イベント共通）
-ON_CRASH=".lastevent; .dump /ma /o $DUMP; q"
+ON_CRASH=".lastevent; .echo @@@; kn $MAX_FRAMES; .echo @@@; .dump /ma /o $DUMP; q"
 
 CONFIG=$(mktemp)
 trap 'rm -f "$CONFIG"' EXIT
 
 cat > "$CONFIG" <<EOF
+.lines -e
 sxi out
 sxi ld
 sxe -c "$ON_CRASH" av
@@ -77,6 +79,13 @@ fi
 
 if [[ -f "$DUMP" ]]; then
   grep '^Last event' "$CDB_LOG"
+  # kn の出力から番地・オフセット・モジュール名を除き、Main までを表示する
+  sed -n '/^@@@$/,/^@@@$/p' "$CDB_LOG" | sed -E \
+    -e '/^(@@@| #|\*\*\*)/d' \
+    -e 's/^([0-9a-f]+) ([0-9a-f`]+|\(Inline Function\)) [-0-9a-f`]+ +/\1 /' \
+    -e 's/Ash2_debug_!//; s/\+0x[0-9a-f]+//' \
+    -e 's#\\#/#g; s# @ ([0-9]+)\]$#:\1]#' -e "s#$REPO_ROOT/##" \
+    -e '/^[0-9a-f]+ Main /q'
   echo "ERROR: クラッシュしました。ダンプ: $DUMP"
   exit 1
 fi

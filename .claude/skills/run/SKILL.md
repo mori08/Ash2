@@ -10,7 +10,7 @@ description: Run the app under cdb (tools/run-cdb.sh) in the background and repo
 1. `run_in_background: true` を指定して `./tools/run-cdb.sh` を Bash で起動する
 2. 終了の通知を待ち、出力の末尾と終了コードを確認してユーザーに報告する
    - 正常終了なら `正常に終了しました` が出力され、終了コードは 0
-   - クラッシュなら `Last event: ...` と `ERROR: クラッシュしました。ダンプ: <パス>` が出力され、終了コードは 1。`Last event` の行とダンプのパスを報告する
+   - クラッシュなら `Last event: ...`、`Main` までのスタック、`ERROR: クラッシュしました。ダンプ: <パス>` が出力され、終了コードは 1。`Last event` の行とスタックを報告する
    - ユーザーが閉じる前にゲームが終了したら、ユーザーに確認する
 
 ## 開始セクションの指定
@@ -21,21 +21,16 @@ description: Run the app under cdb (tools/run-cdb.sh) in the background and repo
 
 ## クラッシュの調査
 
-調査を頼まれたら、`./tools/read-dump.sh` で `logs/crash.dmp` の要約を読む。
+調査を頼まれたら、`./tools/run-cdb.sh` が出したスタックのうち、ファイル名と行番号の付いた一番上のフレームから、`./tools/read-dump.sh` で `logs/crash.dmp` の変数を読む。
 
-| 出力 | 内容 |
+| コマンド | 出力 |
 |------|------|
-| `[event]` | 例外コードと種類 |
-| `[detail]` | 不正アクセスの読み書きの別とアドレス |
-| `[type]` / `[message]` | C++ 例外の型とメッセージ。メッセージ内の改行とタブは `.` になる |
-| `[assert]` / `[assert_at]` | assert の式と場所 |
-| `[stack]` | `Main` までのスタック。先頭の番号は16進数 |
+| `./tools/read-dump.sh <フレーム>` | そのフレームの引数とローカル変数の一覧 |
+| `./tools/read-dump.sh <フレーム> <変数>` | 引数またはローカル変数の中身。メンバは `.` でたどる |
+| `./tools/read-dump.sh -c '<cdb コマンド>'` | 指定のコマンドの結果 |
 
-- PDB が一致しないエラーが出たら、再現し直すようユーザーに伝える
-- 掘り下げるときは cdb コマンドを引数で渡す
-  - 指定のフレームのローカル変数: `.frame <番号>; dv /t`
-  - 上から6フレームのローカル変数: `dx -r2 @$curstack.Frames.Take(6).Select(f => f.LocalVariables)`
-  - 引数は `kP` ではなく `dx` で見る
+- `<フレーム>` はスタックの先頭の番号（16進数）をそのまま渡す
+- 例外メッセージは、`throw` の行のソースと、埋め込まれた変数の中身から読む
 
 ## スクリーンショット
 
@@ -74,7 +69,7 @@ done
 - `<section>` は `scenario.toml` のセクション名。`init` から撮るときは `init` を渡す
 - `<秒>` は開始からの経過秒数。1 回の起動で 1 枚撮影し、ゲームは自動で終了する
 - 成功すると保存された PNG のパスを 1 行出力する。Read で読み、問題点と気づいた点だけを短く伝える
-- 失敗したら終了コードと出力を報告する。理由は `./tools/read-dump.sh` の `[message]` で確認する
+- 失敗したら終了コードと出力を報告する。理由は「クラッシュの調査」の手順で確認する
 - `0` 秒は最初のフレームを撮る。`ScenarioPhase` は 1 フレーム 1 ステップ進むため、画面が未完成のことがある
 - 撮影中、ゲームのウィンドウがデスクトップに一瞬表示される
 - ステージは `./tools/capture.sh Stage1 <秒>` で撮る
