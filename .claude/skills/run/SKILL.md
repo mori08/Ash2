@@ -26,10 +26,10 @@ description: Run the app under cdb (tools/run-cdb.sh) in the background and repo
 | コマンド | 出力 |
 |------|------|
 | `./tools/read-dump.sh <フレーム>` | そのフレームの引数とローカル変数の一覧 |
-| `./tools/read-dump.sh <フレーム> <変数>` | 引数またはローカル変数の中身。メンバは `.` でたどる |
-| `./tools/read-dump.sh -c '<cdb コマンド>'` | 指定のコマンドの結果 |
+| `./tools/read-dump.sh <フレーム> <変数>` | 引数またはローカル変数の中身。メンバは `.` か `->`、配列は `[数字]` でたどる |
 
 - `<フレーム>` はスタックの先頭の番号（16進数）をそのまま渡す
+- これ以外の cdb コマンドが要るときは、`cdbX64.exe -z logs/crash.dmp` を直接実行する
 - 例外メッセージは、`throw` の行のソースと、埋め込まれた変数の中身から読む
 
 ## スクリーンショット
