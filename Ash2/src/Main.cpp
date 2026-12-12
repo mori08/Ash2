@@ -65,6 +65,7 @@ void Run() {
 
 void Main() {
   DebugOnly::RunTestsIfRequested();
+  DebugOnly::CheckTranslationsIfRequested();
   DebugOnly::OpenDebugConsole();
   DebugOnly::SetScreenshotDirectory();
 

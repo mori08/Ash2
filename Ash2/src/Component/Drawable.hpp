@@ -4,6 +4,8 @@
 #include <array>
 #include <variant>
 
+#include "Config/LocalizedText.hpp"
+
 /// @brief WorldPos / DrawPos を描画範囲のどの点に合わせるか
 enum class DrawAnchor : uint8 {
   /// 描画範囲の中心
@@ -64,7 +66,7 @@ struct TextureDrawable {
 /// @brief 文字描画データ
 struct TextDrawable {
   /// 描画する文字列
-  String text;
+  LocalizedText text;
   Font font;
   DrawAnchor anchor = DrawAnchor::Center;
 };

@@ -52,6 +52,7 @@ Ash2/src/
 ├── Setup/                # 起動時の初期化
 │   ├── GameSetup.hpp/.cpp    # Siv3D 側・registry 側の初期化・アニメーション設定読み込み
 │   ├── Asset.hpp             # アセット登録・パス解決ユーティリティ
+│   ├── TextSetup.hpp/.cpp    # 表示文の辞書の読み込み
 │   └── WindowPreset.hpp      # ウィンドウサイズのプリセットと適用
 ├── Debug/                # デバッグ用機能
 │   ├── Debug.hpp             # APP_LOG マクロ等のデバッグ用ユーティリティ
@@ -224,6 +225,17 @@ MotionSystem::Update(registry, frameData)
 キー欠落や型不一致は起動時の失敗になる。
 
 Debug ビルドでは F5 で再読込できる（判定は `DebugOnly`、読み込みは `GameSetup` の `LoadConfigs`。起動時と共通）。
+
+### 表示文と翻訳
+
+画面に出す文は `LocalizedText`（`Config/LocalizedText.hpp`）で持ち、`TextDrawable::text` はこの型だけを
+受ける。`String` の直書きはコンパイルエラーになる。`LocalizedText` を作れるのは `TextCatalog` だけで、
+生成時に辞書を引いて現在の言語の文を入れる。
+
+- 原本（日本語）は使う場所の config に書き、英訳は `assets/translation.toml` にまとめる
+- 辞書と照合は Config 層、ファイルの読み込みは Setup 層が担う
+
+### アセット
 
 アセットは `Ash2/App/assets/asset_list` を単一の入り口として扱い、Debug はファイルから・Release は
 埋め込みリソースから読む差異を `Asset.hpp` に閉じ込める。パス解決は必ず `AssetPath()` を通す。

@@ -15,7 +15,7 @@ class StageClearPhase : public IPhase {
 
   explicit StageClearPhase(const Param& /*param*/) : StageClearPhase() {}
 
-  /// @brief CLEAR の文字エンティティを生成する
+  /// @brief 経過時間を 0 に戻す
   void onAfterPush(entt::registry& registry) override;
 
   /// @brief 演出を進め、表示秒数を過ぎたら TestMenuPhase へ Reset する
@@ -23,12 +23,7 @@ class StageClearPhase : public IPhase {
       entt::registry& registry, const FrameData& frameData
   ) override;
 
-  /// @brief 文字エンティティを破棄する
-  void onBeforePop(entt::registry& registry) override;
-
  private:
-  /// CLEAR の文字エンティティ
-  entt::entity m_text = entt::null;
   /// 表示開始からの経過時間（秒）
   double m_elapsed = 0.0;
 };

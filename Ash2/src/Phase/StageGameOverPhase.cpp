@@ -1,27 +1,16 @@
 #include "Phase/StageGameOverPhase.hpp"
 
-#include "Component/DrawPos.hpp"
-#include "Component/Drawable.hpp"
 #include "Frame/FrameData.hpp"
 #include "Phase/TestMenuPhase.hpp"
 #include "System/BattleSystem.hpp"
-#include "UiFonts.hpp"
 
 namespace {
 /// 結果を表示してから TestMenuPhase へ戻るまでの秒数
 constexpr double kDisplaySec = 3.0;
 }  // namespace
 
-void StageGameOverPhase::onAfterPush(entt::registry& registry) {
+void StageGameOverPhase::onAfterPush(entt::registry& /*registry*/) {
   m_elapsed = 0.0;
-  m_text = registry.create();
-  registry.emplace<DrawPos>(
-      m_text, DrawPos{.pos = Scene::CenterF(), .layer = DrawLayer::kHud}
-  );
-  registry.emplace<Drawable>(
-      m_text,
-      TextDrawable{.text = U"GAME OVER", .font = FontAsset{UiFonts::kLarge}}
-  );
 }
 
 PhaseCommand StageGameOverPhase::update(
@@ -35,9 +24,4 @@ PhaseCommand StageGameOverPhase::update(
     return PhaseCommand::Reset{.nextPhase = std::make_unique<TestMenuPhase>()};
   }
   return PhaseCommand::None{};
-}
-
-void StageGameOverPhase::onBeforePop(entt::registry& registry) {
-  registry.destroy(m_text);
-  m_text = entt::null;
 }

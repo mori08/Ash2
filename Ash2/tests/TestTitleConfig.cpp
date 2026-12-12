@@ -22,7 +22,9 @@ constexpr std::string_view kTopLevelToml =
     "surface_line_width = 1.5\n"
     "plant_color = \"#303030\"\n"
     "plant_stem_width = 3.0\n"
-    "plant_spread_amplitude = 0.45\n";
+    "plant_spread_amplitude = 0.45\n"
+    "start_label = { text_id = \"start\", ja = \"はじめる\" }\n"
+    "quit_label = { text_id = \"quit\", ja = \"おわる\" }\n";
 
 /// @brief [bubble] の各値の TOML 表記（既定は正常値。差分だけ上書きする）
 struct BubbleToml {
@@ -153,6 +155,8 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
       "plant_color = \"#303030\"\n"
       "plant_stem_width = 3.0\n"
       "plant_spread_amplitude = 0.45\n"
+      "start_label = { text_id = \"start\", ja = \"はじめる\" }\n"
+      "quit_label = { text_id = \"quit\", ja = \"おわる\" }\n"
       "[[plant_stems]]\n"
       "dx = -9.0\n"
       "height = 36.0\n"
@@ -227,6 +231,8 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
   REQUIRE(cfg.logoColor == ColorF{Color{0x10, 0x10, 0x10}});
   REQUIRE(cfg.buttonNormalColor == ColorF{Color{0x8C, 0x8C, 0x8C}});
   REQUIRE(cfg.buttonFocusedColor == ColorF{Color{0x20, 0x20, 0x20}});
+  REQUIRE(cfg.startLabel == TextKey{.id = U"start"});
+  REQUIRE(cfg.quitLabel == TextKey{.id = U"quit"});
   REQUIRE(cfg.surfaceY == 360.0);
   REQUIRE(cfg.surfaceLineWidth == 1.5);
   REQUIRE(cfg.plantColor == ColorF{Color{0x30, 0x30, 0x30}});
@@ -472,6 +478,25 @@ TEST_CASE("TitleConfig::FromToml - focus burst offset_x min above max throws") {
   const std::string toml =
       std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
       MakeSparkToml() + focus;
+  const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
+  REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - label without text_id throws") {
+  std::string toml =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      MakeSparkToml() + MakeFocusToml();
+  constexpr std::string_view kTextId = "text_id = \"start\", ";
+  toml.erase(toml.find(kTextId), kTextId.size());
+  const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
+  REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
+}
+
+TEST_CASE("TitleConfig::FromToml - label text_id with invalid char throws") {
+  std::string toml =
+      std::string{kTopLevelToml} + MakeBubbleToml() + MakeRippleToml() +
+      MakeSparkToml() + MakeFocusToml();
+  toml.replace(toml.find("\"start\""), 7, "\"sta rt\"");
   const TOMLReader reader{MemoryViewReader{toml.data(), toml.size()}};
   REQUIRE_THROWS_AS((void)TitleConfig::FromToml(reader), Error);
 }

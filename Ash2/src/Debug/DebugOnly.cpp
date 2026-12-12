@@ -7,8 +7,11 @@
 #include <cstdlib>
 #include <iostream>
 
+#include "Config/TextTable.hpp"
 #include "Debug/Debug.hpp"
+#include "Setup/Asset.hpp"
 #include "Setup/GameSetup.hpp"
+#include "Setup/TextSetup.hpp"
 #include "System/DebugDrawSystem.hpp"
 
 #define CATCH_CONFIG_RUNNER
@@ -139,6 +142,24 @@ void RunTestsIfRequested() {
   // TODO(#278): 終了コードを設定する手段がなく _Exit に頼っている
   std::cout.flush();
   std::_Exit(result);
+}
+
+void CheckTranslationsIfRequested() {
+  if (ReadEnv("ASH2_CHECK_TRANSLATIONS").isEmpty()) {
+    return;
+  }
+  const auto texts = CollectConfigTexts();
+  TextDictionary japanese;
+  for (const auto& [id, text] : texts) {
+    japanese.emplace(id, text.ja);
+  }
+  const auto english = ParseTranslationToml(OpenToml(kTranslationTomlPath));
+  std::cout
+      << FormatTranslationReport(CheckTranslations(japanese, english)).toUTF8();
+  // 終了のしかたは RunTestsIfRequested と同じ
+  // TODO(#278): 終了コードを設定する手段がなく _Exit に頼っている
+  std::cout.flush();
+  std::_Exit(0);
 }
 
 void OpenDebugConsole() {

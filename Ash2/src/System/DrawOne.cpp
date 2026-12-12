@@ -71,15 +71,16 @@ void DrawOne(
           [&screenPos, &color](const TextDrawable& data) {
             // テクスチャと同じく整数位置にして、にじみを防ぐ
             const Vec2 anchorPos = Math::Round(screenPos);
+            const auto drawText = data.font(data.text.str());
             switch (data.anchor) {
               case DrawAnchor::BottomCenter:
-                data.font(data.text).draw(Arg::bottomCenter(anchorPos), color);
+                drawText.draw(Arg::bottomCenter(anchorPos), color);
                 return;
               case DrawAnchor::TopLeft:
-                data.font(data.text).draw(Arg::topLeft(anchorPos), color);
+                drawText.draw(Arg::topLeft(anchorPos), color);
                 return;
               case DrawAnchor::Center:
-                data.font(data.text).draw(Arg::center(anchorPos), color);
+                drawText.draw(Arg::center(anchorPos), color);
                 return;
             }
             throw Error{U"Text の DrawAnchor が未知の列挙値"};

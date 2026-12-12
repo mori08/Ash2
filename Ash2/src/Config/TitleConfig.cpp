@@ -168,6 +168,8 @@ TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
       .logoColor = t.get<ColorF>(U"logo_color"),
       .buttonNormalColor = t.get<ColorF>(U"button_normal_color"),
       .buttonFocusedColor = t.get<ColorF>(U"button_focused_color"),
+      .startLabel = ReadTextKey(toml, U"start_label"),
+      .quitLabel = ReadTextKey(toml, U"quit_label"),
       .surfaceY = t.get<double>(U"surface_y"),
       .surfaceLineWidth = t.get<double>(U"surface_line_width"),
       .plantColor = t.get<ColorF>(U"plant_color"),
