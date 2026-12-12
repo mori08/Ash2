@@ -1,6 +1,8 @@
 #pragma once
 #include <Siv3D.hpp>
 
+#include "Config/TextKey.hpp"
+
 /// @brief 植物の棒1本分の形（全株で共通）
 struct PlantStemConfig {
   /// 株の中心からの基準の横間隔（px。負が左）
@@ -154,6 +156,10 @@ struct TitleConfig {
   ColorF buttonNormalColor;
   /// 選択中のボタンの文字色
   ColorF buttonFocusedColor;
+  /// 「はじめる」ボタンの文
+  TextKey startLabel;
+  /// 「おわる」ボタンの文
+  TextKey quitLabel;
   /// 水面線の中心の y 座標（論理座標、px）
   double surfaceY;
   /// 水面線の太さ（px）
@@ -180,7 +186,8 @@ struct TitleConfig {
   FocusBurstConfig focusBurst;
 
   /// @brief TOML からタイトル画面の設定を生成する
-  /// @throw Error 必須キーの欠落・型違い、`period` が 0 以下のとき、
+  /// @throw Error 必須キーの欠落・型違い、ラベルの `text_id` が不正なとき、
+  /// `period` が 0 以下のとき、
   /// `[bubble]` `[ripple]` `[spark]` `[focus_underline]` `[focus_burst]`
   /// の値が不正なとき
   [[nodiscard]] static TitleConfig FromToml(const TOMLValue& toml);

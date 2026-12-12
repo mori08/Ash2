@@ -127,6 +127,10 @@
     <ClCompile Include="src\Config\ScenarioData.cpp" />
     <ClCompile Include="src\Config\ArenaConfig.cpp" />
     <ClCompile Include="src\Config\TitleConfig.cpp" />
+    <ClCompile Include="src\Config\TextKey.cpp" />
+    <ClCompile Include="src\Config\Language.cpp" />
+    <ClCompile Include="src\Config\TextCatalog.cpp" />
+    <ClCompile Include="src\Config\TextTable.cpp" />
     <ClCompile Include="src\Config\InputConfig.cpp" />
     <ClCompile Include="src\Factory\PlayerFactory.cpp" />
     <ClCompile Include="src\Factory\EnemyFactory.cpp" />
@@ -141,6 +145,7 @@
     <ClCompile Include="src\Factory\StageData.cpp" />
     <ClCompile Include="src\Debug\DebugOnly.cpp" />
     <ClCompile Include="src\Setup\GameSetup.cpp" />
+    <ClCompile Include="src\Setup\TextSetup.cpp" />
     <ClCompile Include="src\Main.cpp" />
     <ClCompile Include="src\Phase\ScenarioPhase.cpp" />
     <ClCompile Include="src\Phase\StagePhase.cpp" />
@@ -211,6 +216,10 @@
     <ClCompile Include="tests\TestProjectileSystem.cpp" />
     <ClCompile Include="tests\TestArenaConfig.cpp" />
     <ClCompile Include="tests\TestTitleConfig.cpp" />
+    <ClCompile Include="tests\TestTextKey.cpp" />
+    <ClCompile Include="tests\TestLanguage.cpp" />
+    <ClCompile Include="tests\TestTextCatalog.cpp" />
+    <ClCompile Include="tests\TestTextTable.cpp" />
     <ClCompile Include="tests\TestMenuSystem.cpp" />
     <ClCompile Include="tests\TestTitlePhase.cpp" />
     <ClCompile Include="tests\TestPlantSwaySystem.cpp" />
@@ -473,6 +482,11 @@
     <ClInclude Include="src\Config\ScenarioData.hpp" />
     <ClInclude Include="src\Config\ArenaConfig.hpp" />
     <ClInclude Include="src\Config\TitleConfig.hpp" />
+    <ClInclude Include="src\Config\LocalizedText.hpp" />
+    <ClInclude Include="src\Config\TextKey.hpp" />
+    <ClInclude Include="src\Config\Language.hpp" />
+    <ClInclude Include="src\Config\TextCatalog.hpp" />
+    <ClInclude Include="src\Config\TextTable.hpp" />
     <ClInclude Include="src\Config\InputConfig.hpp" />
     <ClInclude Include="src\Config\TomlTable.hpp" />
     <ClInclude Include="src\Factory\PlayerFactory.hpp" />
@@ -503,6 +517,7 @@
     <ClInclude Include="src\Frame\RandomSource.hpp" />
     <ClInclude Include="src\Debug\DebugOnly.hpp" />
     <ClInclude Include="src\Setup\GameSetup.hpp" />
+    <ClInclude Include="src\Setup\TextSetup.hpp" />
     <ClInclude Include="src\Component\WorldPos.hpp" />
     <ClInclude Include="src\Phase\StagePhase.hpp" />
     <ClInclude Include="src\Phase\StageClearPhase.hpp" />

@@ -8,12 +8,14 @@
 #include "Config/InputConfig.hpp"
 #include "Config/PlayerConfig.hpp"
 #include "Config/ScenarioData.hpp"
+#include "Config/TextCatalog.hpp"
 #include "Config/TitleConfig.hpp"
 #include "Debug/DebugOnly.hpp"
 #include "Factory/StageData.hpp"
 #include "Phase/PhaseLoaders.hpp"
 #include "Phase/TitlePhase.hpp"
 #include "Setup/Asset.hpp"
+#include "Setup/TextSetup.hpp"
 #include "Setup/WindowPreset.hpp"
 #include "System/HierarchySystem.hpp"
 #include "System/NameLookup.hpp"
@@ -66,9 +68,14 @@ void LoadConfigs(entt::registry& registry) {
   ctx.insert_or_assign(
       ArenaConfig::FromToml(OpenToml(U"assets/config/arena.toml"))
   );
-  ctx.insert_or_assign(
-      TitleConfig::FromToml(OpenToml(U"assets/config/title.toml"))
-  );
+  auto titleConfig =
+      TitleConfig::FromToml(OpenToml(U"assets/config/title.toml"));
+  // 文の実在は、辞書を作ってから config のキーごとに確かめる
+  auto textCatalog = LoadTextCatalog();
+  textCatalog.require(titleConfig.startLabel);
+  textCatalog.require(titleConfig.quitLabel);
+  ctx.insert_or_assign(std::move(titleConfig));
+  ctx.insert_or_assign(std::move(textCatalog));
   ctx.insert_or_assign(
       InputConfig::FromToml(OpenToml(U"assets/config/input.toml"))
   );

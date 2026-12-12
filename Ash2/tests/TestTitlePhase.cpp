@@ -12,6 +12,7 @@
 #include "Component/Menu.hpp"
 #include "Component/Ripple.hpp"
 #include "Component/Spark.hpp"
+#include "Config/TextCatalog.hpp"
 #include "Config/TitleConfig.hpp"
 #include "Frame/FrameData.hpp"
 #include "Phase/TitlePhase.hpp"
@@ -35,6 +36,10 @@ constexpr double kBubbleInterval = 1.0;
 void PushTitle(entt::registry& registry, TitlePhase& phase) {
   // 本番と同じく、破棄で親子のつながりを外す
   HierarchySystem::Connect(registry);
+  registry.ctx().emplace<TextCatalog>(
+      TextDictionary{{U"start", U"はじめる"}, {U"quit", U"おわる"}},
+      TextDictionary{}, Language::Japanese
+  );
   registry.ctx().emplace<TitleConfig>(TitleConfig{
       .logoY = 160.0,
       .menuY = 440.0,
@@ -47,6 +52,8 @@ void PushTitle(entt::registry& registry, TitlePhase& phase) {
       .logoColor = ColorF{0.2},
       .buttonNormalColor = kButtonNormalColor,
       .buttonFocusedColor = kButtonFocusedColor,
+      .startLabel = {.id = U"start"},
+      .quitLabel = {.id = U"quit"},
       .surfaceY = 360.0,
       .surfaceLineWidth = 1.5,
       .plantColor = kPlantColor,
@@ -117,7 +124,7 @@ void PushTitle(entt::registry& registry, TitlePhase& phase) {
 entt::entity FindButton(const entt::registry& registry, StringView label) {
   for (const auto entity : registry.view<const Button, const Drawable>()) {
     const auto& drawable = registry.get<const Drawable>(entity);
-    if (std::get<TextDrawable>(drawable).text == label) return entity;
+    if (std::get<TextDrawable>(drawable).text.str() == label) return entity;
   }
   return entt::null;
 }

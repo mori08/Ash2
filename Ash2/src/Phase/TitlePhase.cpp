@@ -8,6 +8,7 @@
 #include "Component/Hierarchy.hpp"
 #include "Component/Ripple.hpp"
 #include "Component/Spark.hpp"
+#include "Config/TextCatalog.hpp"
 #include "Config/TitleConfig.hpp"
 #include "Debug/Debug.hpp"
 #include "Factory/MenuFactory.hpp"
@@ -31,7 +32,7 @@ constexpr double kSkyDepth = 0.75;
 
 /// @brief ボタンに文字と選択色を付ける
 void AddButtonLook(
-    entt::registry& registry, entt::entity button, const String& label,
+    entt::registry& registry, entt::entity button, const LocalizedText& label,
     const TitleConfig& config
 ) {
   registry.emplace<Drawable>(
@@ -148,8 +149,9 @@ void TitlePhase::onAfterPush(entt::registry& registry) {
        .size = buttonSize,
        .up = startButton}
   );
-  AddButtonLook(registry, startButton, U"はじめる", config);
-  AddButtonLook(registry, quitButton, U"おわる", config);
+  const auto& catalog = registry.ctx().get<TextCatalog>();
+  AddButtonLook(registry, startButton, catalog.text(config.startLabel), config);
+  AddButtonLook(registry, quitButton, catalog.text(config.quitLabel), config);
 
   m_bubbleWait = 0.0;
   m_focusBurstWait = 0.0;

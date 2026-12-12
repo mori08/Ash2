@@ -29,6 +29,15 @@ Ash2/
 テスト完了後にゲームは起動しない。
 Catch2 の出力はターミナルに直接表示される。
 
+### 訳の抜け・古さ・不要を調べる
+
+```bash
+./tools/check-translations.sh
+```
+
+Debug 版を `ASH2_CHECK_TRANSLATIONS=1` で起動し、結果を `logs/translation.log` に書いて終了する。
+抜けの一覧には日本語の原文が添えられる。
+
 ### ゲームを起動する（通常の開発フロー）
 
 ```bash

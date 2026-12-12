@@ -6,7 +6,7 @@
 
 ## テキスト管理
 
-テキストは外部ファイル（JSONなど）で管理し、ハードコードしない。多言語対応が必要になった際に対応しやすくするため。
+テキストは TOML の config に `{ text_id, ja }` の形で書き、ハードコードしない。英訳は `assets/translation.toml` に `text_id` ごとに書く。訳がない文は英語で `text_id` を表示する（仕組みは [ARCHITECTURE.md](../ARCHITECTURE.md) の「表示文と翻訳」）。多言語対応のため。
 
 ## UI
 

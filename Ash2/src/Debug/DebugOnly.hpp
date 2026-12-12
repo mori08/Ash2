@@ -53,6 +53,10 @@ void UpdateAutoCapture(double dt);
 /// @brief 環境変数 ASH2_RUN_TESTS が設定されていればテストを実行して終了する
 void RunTestsIfRequested();
 
+/// @brief 環境変数 ASH2_CHECK_TRANSLATIONS が設定されていれば、訳の抜け・古さ・
+/// 不要を調べて標準出力に書き、終了する
+void CheckTranslationsIfRequested();
+
 /// @brief デバッグ出力の準備を行う
 void OpenDebugConsole();
 
@@ -69,6 +73,7 @@ void DrawColliders(const entt::registry& registry);
 [[nodiscard]] inline Optional<String> StartSectionOverride() { return none; }
 inline void UpdateAutoCapture(double) {}
 inline void RunTestsIfRequested() {}
+inline void CheckTranslationsIfRequested() {}
 inline void OpenDebugConsole() {}
 inline void SetScreenshotDirectory() {}
 inline void UpdateConfigReload(entt::registry&) {}
