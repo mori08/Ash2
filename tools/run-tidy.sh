@@ -2,9 +2,9 @@
 # clang-tidy で静的解析を実行する
 #
 # - .cpp はそのファイルを対象にする
-# - .hpp が1つでも含まれる場合は Ash2/src と Ash2/tests の全 .cpp を対象にする
+# - .hpp は同じ名前の .cpp（Ash2/src 配下）と Ash2/tests/Test<名前>.cpp のうち、あるものを対象にする
 #   ヘッダは単体では解析できず、include している .cpp を通して検査されるため。
-#   include 元を探すと漏れが出得るので、全 .cpp を流して取りこぼしをなくす
+#   それ以外の include 元での取りこぼしは、PR で全 .cpp を検査する GitHub の clang-tidy ワークフローが拾う
 #
 # 使い方:
 #   bash tools/run-tidy.sh src/foo.cpp src/bar.hpp
@@ -48,21 +48,26 @@ fi
 # ---- 対象の決定 ---------------------------------------------------------
 
 CPP_FILES=()
-HAS_HEADER=0
 for f in "${FILES[@]}"; do
     case "$f" in
         *.cpp) CPP_FILES+=("$f") ;;
-        *.hpp) HAS_HEADER=1 ;;
+        *.hpp)
+            name=$(basename "$f" .hpp)
+            same=$(find "$REPO/Ash2/src" -name "$name.cpp" -print -quit)
+            if [[ -n "$same" ]]; then CPP_FILES+=("$same"); fi
+            test="$REPO/Ash2/tests/Test$name.cpp"
+            if [[ -f "$test" ]]; then CPP_FILES+=("$test"); fi
+            ;;
     esac
 done
 
-if [[ $HAS_HEADER -ne 0 ]]; then
-    echo "clang-tidy: .hpp を含むため Ash2/src と Ash2/tests の全 .cpp を対象にする"
-    mapfile -t CPP_FILES < <(find "$REPO/Ash2/src" "$REPO/Ash2/tests" -name '*.cpp' | sort)
+# 相対パス・絶対パス・ドライブ表記の違いによる重複を除く
+if [[ ${#CPP_FILES[@]} -gt 0 ]]; then
+    mapfile -t CPP_FILES < <(for f in "${CPP_FILES[@]}"; do cygpath -au "$f"; done | sort -u)
 fi
 
 if [[ ${#CPP_FILES[@]} -eq 0 ]]; then
-    echo "clang-tidy: .cpp / .hpp ファイルがないためスキップ"
+    echo "clang-tidy: 検査する .cpp がないためスキップ"
     exit 0
 fi
 

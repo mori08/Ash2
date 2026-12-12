@@ -1,9 +1,24 @@
 name: clang-tidy
 
+# ローカルの tools/run-tidy.sh は指定したファイルだけを検査する。
+# ヘッダの変更が他の .cpp に与える影響はここで全 .cpp を検査して拾うため、clang-format と同じ契機で走らせる
 on:
-  # 実行に約1時間かかるため push / pull_request では走らせず、週次のみとする
-  schedule:
-    - cron: '0 3 * * 3'  # 毎週水曜 12:00 JST
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.cpp'
+      - '**/*.hpp'
+      - 'Ash2/.clang-tidy'
+      - '.github/workflows/clang-tidy.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**/*.cpp'
+      - '**/*.hpp'
+      - 'Ash2/.clang-tidy'
+      - '.github/workflows/clang-tidy.yml'
   workflow_dispatch:
 
 permissions:
@@ -86,17 +101,30 @@ jobs:
           )
 
           $rawLog = "$env:RUNNER_TEMP\clang-tidy.log"
-          $hasWarnings = $false
 
-          Get-ChildItem -Path "$projectDir\src", "$projectDir\tests" -Filter "*.cpp" -Recurse |
-            Where-Object { $_.Name -ne "stdafx.cpp" } |
-            ForEach-Object {
-              Write-Host "Checking: $($_.Name)"
-              $output = & $clangTidy @tidyOpts $_.FullName '--' @compileFlags 2>&1
-              $output | Write-Host
-              $output | Out-File -FilePath $rawLog -Append -Encoding utf8
-              if ($LASTEXITCODE -ne 0) { $hasWarnings = $true }
+          # 1ファイルずつ順に流すと約1時間かかるため、コア数だけ並列に流す。
+          # 出力は混ざらないよう各ファイルの結果にまとめ、パス順に表示する
+          $files = Get-ChildItem -Path "$projectDir\src", "$projectDir\tests" -Filter "*.cpp" -Recurse |
+            Where-Object { $_.Name -ne "stdafx.cpp" }
+          $results = $files | ForEach-Object -ThrottleLimit ([Environment]::ProcessorCount) -Parallel {
+            $tidy  = $using:clangTidy
+            $opts  = $using:tidyOpts
+            $flags = $using:compileFlags
+            $output = & $tidy @opts $_.FullName '--' @flags 2>&1
+            [pscustomobject]@{
+              Path     = $_.FullName
+              Output   = ($output | Out-String)
+              ExitCode = $LASTEXITCODE
             }
+          }
+
+          $hasWarnings = $false
+          foreach ($r in ($results | Sort-Object Path)) {
+            Write-Host "Checking: $($r.Path)"
+            Write-Host $r.Output
+            $r.Output | Out-File -FilePath $rawLog -Append -Encoding utf8
+            if ($r.ExitCode -ne 0) { $hasWarnings = $true }
+          }
 
           $result = if ($hasWarnings) { "failure" } else { "success" }
           "result=$result" >> $env:GITHUB_OUTPUT
