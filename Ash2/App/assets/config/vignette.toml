@@ -1,0 +1,38 @@
+# ビネット（画面の縁の暗がり）の見た目。色は黒
+# width / height は一番暗くなる楕円の横幅・縦幅 (px)。height = 0 で中央まで暗くなる
+# blur は縦方向のぼかし幅 (px)、strength は濃さ (0〜1)
+# sway_amplitude は width / height に足し引きする最大量 (px)、sway_period は1往復の秒数
+
+[title]
+width = 1810.0
+height = 1018.0
+blur = 280.0
+strength = 0.3
+sway_amplitude = 8.0
+sway_period = 6.0
+
+[stage]
+width = 1810.0
+height = 1018.0
+blur = 280.0
+strength = 0.3
+sway_amplitude = 0.0
+sway_period = 6.0
+
+# 閉じた目
+[closed]
+width = 1810.0
+height = 0.0
+blur = 280.0
+strength = 1.0
+sway_amplitude = 0.0
+sway_period = 6.0
+
+# ビネットなし。必須
+[none]
+width = 1810.0
+height = 1018.0
+blur = 280.0
+strength = 0.0
+sway_amplitude = 0.0
+sway_period = 6.0

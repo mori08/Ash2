@@ -278,3 +278,8 @@ XInputAction ────────┴→ InputDeviceSelector ── InputStat
 アニメーションは `TextureDrawable` の中身の差し替えとして表す。`AnimationSystem` が
 `SpriteAnimation` の経過時間を進め、切り出した `TextureRegion` を書き込む。`DrawSystem` は
 それが動いているかどうかを知らない。
+
+**ビネットはフェーズに属さない。** 画面の縁の暗がりはゲーム全体で1つのエンティティで、起動時に
+作り、フェーズの切り替えをまたいで残る。`Main.cpp` が毎フレーム `VignetteSystem` を呼んで
+変化を進めるので、先頭のフェーズが何であっても止まらない。フェーズは行き先の見た目を
+指定するだけで、目を閉じて場面を切り替える流れはシナリオの手順として書く。

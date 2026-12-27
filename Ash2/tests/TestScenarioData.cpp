@@ -3,6 +3,7 @@
 
 #include "Config/ScenarioData.hpp"
 #include "Phase/PhaseLoaders.hpp"
+#include "Phase/VignettePhase.hpp"
 #include "Phase/WaitPhase.hpp"
 
 TEST_CASE("ScenarioData::FromToml - push action creates StepPush") {
@@ -80,6 +81,48 @@ TEST_CASE("ScenarioData::FromToml - missing duration throws") {
       "[[intro]]\n"
       "action = \"push\"\n"
       "phase = \"wait\"\n";
+  const TOMLReader reader{MemoryViewReader{kToml.data(), kToml.size()}};
+  REQUIRE_THROWS_AS(
+      (void)ScenarioData::FromToml(reader, GetPhaseLoaders()), Error
+  );
+}
+
+TEST_CASE("ScenarioData::FromToml - vignette step creates VignettePhase") {
+  constexpr std::string_view kToml =
+      "[[intro]]\n"
+      "action = \"push\"\n"
+      "phase = \"vignette\"\n"
+      "param = \"closed\"\n"
+      "duration = 0.8\n"
+      "wait = true\n";
+  const TOMLReader reader{MemoryViewReader{kToml.data(), kToml.size()}};
+  const auto data = ScenarioData::FromToml(reader, GetPhaseLoaders());
+  const auto& step = data.sections.at(U"intro")[0];
+  const auto phase = std::get<StepPush>(step).maker->make();
+  REQUIRE(dynamic_cast<VignettePhase*>(phase.get()) != nullptr);
+}
+
+TEST_CASE("ScenarioData::FromToml - vignette without wait throws") {
+  constexpr std::string_view kToml =
+      "[[intro]]\n"
+      "action = \"push\"\n"
+      "phase = \"vignette\"\n"
+      "param = \"closed\"\n"
+      "duration = 0.8\n";
+  const TOMLReader reader{MemoryViewReader{kToml.data(), kToml.size()}};
+  REQUIRE_THROWS_AS(
+      (void)ScenarioData::FromToml(reader, GetPhaseLoaders()), Error
+  );
+}
+
+TEST_CASE("ScenarioData::FromToml - negative vignette duration throws") {
+  constexpr std::string_view kToml =
+      "[[intro]]\n"
+      "action = \"push\"\n"
+      "phase = \"vignette\"\n"
+      "param = \"closed\"\n"
+      "duration = -1.0\n"
+      "wait = true\n";
   const TOMLReader reader{MemoryViewReader{kToml.data(), kToml.size()}};
   REQUIRE_THROWS_AS(
       (void)ScenarioData::FromToml(reader, GetPhaseLoaders()), Error

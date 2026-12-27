@@ -5,13 +5,22 @@ param = "GameStart"
 
 [[GameStart]]
 action = "push"
+phase = "vignette"
+param = "title"
+duration = 0.0
+wait = false
+
+[[GameStart]]
+action = "push"
 phase = "title"
 
-# 開始演出（仮）。#386 で差し替える
+# 開始演出。目を閉じ切ってから本編へ切り替える（開くのは Stage1）
 [[TitleStart]]
 action = "push"
-phase = "wait"
-duration = 0.5
+phase = "vignette"
+param = "closed"
+duration = 0.8
+wait = true
 
 [[TitleStart]]
 action = "reset"
@@ -20,10 +29,24 @@ param = "Stage1"
 
 [[Stage1]]
 action = "push"
+phase = "vignette"
+param = "stage"
+duration = 0.6
+wait = false
+
+[[Stage1]]
+action = "push"
 phase = "stage"
 param = "stage1"
 
 # 開発用。`ASH2_START_SECTION=TestMenu` で起動する
+[[TestMenu]]
+action = "push"
+phase = "vignette"
+param = "none"
+duration = 0.0
+wait = false
+
 [[TestMenu]]
 action = "push"
 phase = "test_menu"

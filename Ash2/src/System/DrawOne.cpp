@@ -2,6 +2,40 @@
 
 #include "Util/Overloaded.hpp"
 
+namespace {
+
+/// @brief `vignette.hlsl` の定数バッファ `VignetteParams` と同じ並び
+struct VignetteShaderParams {
+  /// 楕円の中心（px）
+  Float2 center;
+  /// 一番暗くなる楕円の横・縦の半径（px）
+  Float2 radius;
+  /// 縦方向のぼかし幅（px）
+  float blur;
+};
+
+/// @brief 画面全体にビネットのシェーダーをかけて描く
+void DrawVignette(
+    const VignetteDrawable& data, const Vec2& center, const ColorF& color
+) {
+  // static で使い回すと破棄がエンジンの終了後になるため、描くたびに作る
+  const ConstantBuffer<VignetteShaderParams> constantBuffer{
+      VignetteShaderParams{
+          .center = Float2{center},
+          .radius = Float2{data.size / 2.0},
+          .blur = static_cast<float>(data.blur)
+      }
+  };
+  // b0 は Siv3D が使う
+  Graphics2D::SetPSConstantBuffer(1, constantBuffer);
+  const ScopedCustomShader2D shader{
+      PixelShaderAsset(U"assets/shaders/vignette.hlsl")
+  };
+  Scene::Rect().draw(color);
+}
+
+}  // namespace
+
 void DrawOne(
     const Drawable& drawable, const Vec2& screenPos, const ColorF& color
 ) {
@@ -84,6 +118,9 @@ void DrawOne(
                 return;
             }
             throw Error{U"Text の DrawAnchor が未知の列挙値"};
+          },
+          [&screenPos, &color](const VignetteDrawable& data) {
+            DrawVignette(data, screenPos, color);
           },
       },
       drawable

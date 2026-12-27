@@ -14,6 +14,7 @@
 #include "System/DrawSystem.hpp"
 #include "System/GaugeSystem.hpp"
 #include "System/ProjectionSystem.hpp"
+#include "System/VignetteSystem.hpp"
 
 namespace {
 
@@ -33,6 +34,7 @@ void RunGameLoop(
     GaugeSystem::Update(registry);
     AttachmentSystem::UpdateTransform(registry);
     ProjectionSystem::Update(registry);
+    VignetteSystem::Update(registry, frameData.dt);
 
     DrawSystem::Draw(registry);
     DebugOnly::DrawColliders(registry);

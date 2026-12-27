@@ -71,7 +71,18 @@ struct TextDrawable {
   DrawAnchor anchor = DrawAnchor::Center;
 };
 
+/// @brief ビネット（画面の縁の暗がり）の描画データ
+///
+/// 画面全体を塗り、DrawPos の位置を中心とする楕円の外側ほど DrawColor
+/// を濃くする。
+struct VignetteDrawable {
+  /// 一番暗くなる楕円の横幅・縦幅（px。横幅は 0 より大きく、縦幅は 0 以上）
+  SizeF size;
+  /// 縦方向のぼかし幅（px。0 より大きい）
+  double blur;
+};
+
 /// @brief 描画コンポーネント（描画データの variant）
 using Drawable = std::variant<
     RectDrawable, CircleDrawable, ShadowedCircleDrawable, EllipseFrameDrawable,
-    QuadDrawable, TextureDrawable, TextDrawable>;
+    QuadDrawable, TextureDrawable, TextDrawable, VignetteDrawable>;
