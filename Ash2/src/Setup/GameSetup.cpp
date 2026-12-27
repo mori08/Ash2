@@ -10,8 +10,10 @@
 #include "Config/ScenarioData.hpp"
 #include "Config/TextCatalog.hpp"
 #include "Config/TitleConfig.hpp"
+#include "Config/VignetteConfig.hpp"
 #include "Debug/DebugOnly.hpp"
 #include "Factory/StageData.hpp"
+#include "Factory/VignetteFactory.hpp"
 #include "Phase/PhaseLoaders.hpp"
 #include "Phase/TitlePhase.hpp"
 #include "Setup/Asset.hpp"
@@ -82,6 +84,9 @@ void LoadConfigs(entt::registry& registry) {
   ctx.insert_or_assign(
       StageData::FromToml(OpenToml(U"assets/config/stage.toml"))
   );
+  ctx.insert_or_assign(
+      VignetteConfig::FromToml(OpenToml(U"assets/config/vignette.toml"))
+  );
   ctx.insert_or_assign(LoadAnimations());
 }
 
@@ -91,6 +96,7 @@ void InitializeRegistry(entt::registry& registry) {
   HierarchySystem::Connect(registry);
 
   LoadConfigs(registry);
+  VignetteFactory::Create(registry);
 
   auto scenario = ScenarioData::FromToml(
       OpenToml(U"assets/config/scenario.toml"), GetPhaseLoaders()

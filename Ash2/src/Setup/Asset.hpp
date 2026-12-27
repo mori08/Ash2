@@ -40,9 +40,11 @@
 
 /// @brief アセットをアセットシステムに登録する
 ///
-/// `.png` を TextureAsset、`.mp3` を AudioAsset として登録する。
+/// `.png` を TextureAsset、`.mp3` を AudioAsset、`.hlsl` を
+/// PixelShaderAsset（エントリポイントは `PS`）として登録する。
 /// キーはファイルの相対パス（例: `assets/images/player.png`）。
-/// @throw Error アセットリストを開けない、または登録に失敗したとき
+/// @throw Error アセットリストを開けない、登録に失敗した、
+/// またはシェーダーを読み込めないとき
 inline void RegisterAssets() {
   for (const auto& path : GetAssetList()) {
     const auto ext = FileSystem::Extension(path);
@@ -53,6 +55,14 @@ inline void RegisterAssets() {
     } else if (ext == U"mp3") {
       if (!AudioAsset::Register(path, AssetPath(path))) {
         throw Error{U"音声をアセットに登録できない"};
+      }
+    } else if (ext == U"hlsl") {
+      if (!PixelShaderAsset::Register(path, HLSL{AssetPath(path), U"PS"})) {
+        throw Error{U"ピクセルシェーダーをアセットに登録できない"};
+      }
+      // コンパイルの失敗を描画時まで持ち越さない
+      if (!PixelShaderAsset::Load(path)) {
+        throw Error{U"ピクセルシェーダーを読み込めない"};
       }
     }
   }

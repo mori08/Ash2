@@ -132,10 +132,12 @@
     <ClCompile Include="src\Config\TextCatalog.cpp" />
     <ClCompile Include="src\Config\TextTable.cpp" />
     <ClCompile Include="src\Config\InputConfig.cpp" />
+    <ClCompile Include="src\Config\VignetteConfig.cpp" />
     <ClCompile Include="src\Factory\PlayerFactory.cpp" />
     <ClCompile Include="src\Factory\EnemyFactory.cpp" />
     <ClCompile Include="src\Factory\MenuFactory.cpp" />
     <ClCompile Include="src\Factory\PlantFactory.cpp" />
+    <ClCompile Include="src\Factory\VignetteFactory.cpp" />
     <ClCompile Include="src\System\PlantSwaySystem.cpp" />
     <ClCompile Include="src\System\BubbleSystem.cpp" />
     <ClCompile Include="src\System\RippleSystem.cpp" />
@@ -155,6 +157,7 @@
     <ClCompile Include="src\Phase\TitlePhase.cpp" />
     <ClCompile Include="src\Phase\AnimationViewerPhase.cpp" />
     <ClCompile Include="src\Phase\WaitPhase.cpp" />
+    <ClCompile Include="src\Phase\VignettePhase.cpp" />
     <ClCompile Include="src\Phase\PhaseLoaders.cpp" />
     <ClCompile Include="src\Component\Hierarchy.cpp" />
     <ClCompile Include="src\System\AnimationSystem.cpp" />
@@ -182,6 +185,7 @@
     <ClCompile Include="src\System\AttachmentSystem.cpp" />
     <ClCompile Include="src\System\DrawSystem.cpp" />
     <ClCompile Include="src\System\DrawOne.cpp" />
+    <ClCompile Include="src\System\VignetteSystem.cpp" />
     <ClCompile Include="src\System\ProjectionSystem.cpp" />
     <ClCompile Include="src\System\GaugeSystem.cpp" />
     <ClCompile Include="src\System\MenuSystem.cpp" />
@@ -245,6 +249,9 @@
     <ClCompile Include="tests\TestStageData.cpp" />
     <ClCompile Include="tests\TestStagePhase.cpp" />
     <ClCompile Include="tests\TestWaitPhase.cpp" />
+    <ClCompile Include="tests\TestVignetteConfig.cpp" />
+    <ClCompile Include="tests\TestVignetteSystem.cpp" />
+    <ClCompile Include="tests\TestVignettePhase.cpp" />
     <ClCompile Include="tests\TestRandomSource.cpp" />
     <ClCompile Include="tests\TestWorldPos.cpp" />
   </ItemGroup>
@@ -452,6 +459,7 @@
   <ItemGroup>
     <ClInclude Include="src\Component\Drawable.hpp" />
     <ClInclude Include="src\Component\DrawPos.hpp" />
+    <ClInclude Include="src\Component\Vignette.hpp" />
     <ClInclude Include="src\Component\Gauge.hpp" />
     <ClInclude Include="src\Component\Menu.hpp" />
     <ClInclude Include="src\Component\SpriteAnimation.hpp" />
@@ -473,6 +481,7 @@
     <ClInclude Include="src\System\AttachmentSystem.hpp" />
     <ClInclude Include="src\System\DrawSystem.hpp" />
     <ClInclude Include="src\System\DrawOne.hpp" />
+    <ClInclude Include="src\System\VignetteSystem.hpp" />
     <ClInclude Include="src\System\DebugDrawSystem.hpp" />
     <ClInclude Include="src\System\HierarchySystem.hpp" />
     <ClInclude Include="src\System\NameLookup.hpp" />
@@ -488,11 +497,13 @@
     <ClInclude Include="src\Config\TextCatalog.hpp" />
     <ClInclude Include="src\Config\TextTable.hpp" />
     <ClInclude Include="src\Config\InputConfig.hpp" />
+    <ClInclude Include="src\Config\VignetteConfig.hpp" />
     <ClInclude Include="src\Config\TomlTable.hpp" />
     <ClInclude Include="src\Factory\PlayerFactory.hpp" />
     <ClInclude Include="src\Factory\EnemyFactory.hpp" />
     <ClInclude Include="src\Factory\MenuFactory.hpp" />
     <ClInclude Include="src\Factory\PlantFactory.hpp" />
+    <ClInclude Include="src\Factory\VignetteFactory.hpp" />
     <ClInclude Include="src\System\PlantSwaySystem.hpp" />
     <ClInclude Include="src\Component\Plant.hpp" />
     <ClInclude Include="src\Component\Bubble.hpp" />
@@ -507,6 +518,7 @@
     <ClInclude Include="src\Factory\StageData.hpp" />
     <ClInclude Include="src\Phase\ScenarioPhase.hpp" />
     <ClInclude Include="src\Phase\WaitPhase.hpp" />
+    <ClInclude Include="src\Phase\VignettePhase.hpp" />
     <ClInclude Include="src\Phase\PhaseLoaders.hpp" />
     <ClInclude Include="src\stdafx.h" />
     <ClInclude Include="src\Setup\Asset.hpp" />

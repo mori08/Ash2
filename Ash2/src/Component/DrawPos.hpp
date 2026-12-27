@@ -11,6 +11,8 @@ inline constexpr int32 kWorld = 0;
 inline constexpr int32 kWorldOverlay = 100;
 /// ゲージ・メニュー・ロゴ・CLEAR 文字
 inline constexpr int32 kHud = 200;
+/// ビネット
+inline constexpr int32 kVignette = 300;
 }  // namespace DrawLayer
 
 /// @brief 描画専用の座標（画面座標 px）

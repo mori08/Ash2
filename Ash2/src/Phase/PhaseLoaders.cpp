@@ -6,6 +6,7 @@
 #include "Phase/StagePhase.hpp"
 #include "Phase/TestMenuPhase.hpp"
 #include "Phase/TitlePhase.hpp"
+#include "Phase/VignettePhase.hpp"
 #include "Phase/WaitPhase.hpp"
 
 namespace {
@@ -95,6 +96,21 @@ const PhaseLoaderTable& GetPhaseLoaders() {
              .duration = TomlTable{step}.get<double>(U"duration")
          };
        })},
+      {U"vignette",
+       MakeLoader<VignettePhase>(
+           [](const TOMLValue& step) -> VignettePhase::Param {
+             const TomlTable t{step};
+             const auto duration = t.get<double>(U"duration");
+             if (duration < 0.0) {
+               throw Error{U"vignette の duration が負"};
+             }
+             return VignettePhase::Param{
+                 .lookName = t.get<String>(U"param"),
+                 .duration = duration,
+                 .wait = t.get<bool>(U"wait")
+             };
+           }
+       )},
   };
   return loaders;
 }
