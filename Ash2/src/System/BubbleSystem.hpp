@@ -24,6 +24,8 @@ struct BubbleParam {
   double speed;
   /// 半径（px）
   double radius;
+  /// 生まれたときの不透明度
+  double birthAlpha = 0.0;
 };
 
 /// @brief 泡を生み、昇らせ、割れたら消すシステム
@@ -45,6 +47,18 @@ class BubbleSystem {
   static void SpawnAt(
       entt::registry& registry, const BubbleConfig& config, const RectF& area,
       const BubbleParam& param
+  );
+
+  /// @brief 指定した高さで生まれる泡の、割れる y 座標を返す
+  ///
+  /// 返した値を `BubbleParam::popPos` の y にして `SpawnAt` に渡すと、泡は
+  /// `startY` で生まれる。
+  /// @param area 沼の範囲（上端が水面、下端が画面の下端）
+  /// @param startY 泡が生まれる y 座標（画面座標、px）
+  /// @param rise 昇る距離（px。奥行きの倍率を掛ける前）
+  /// @note 戻り値は `area` の外になりうる
+  [[nodiscard]] static double PopY(
+      const BubbleConfig& config, const RectF& area, double startY, double rise
   );
 
   /// @brief 泡を昇らせ、濃さを変え、割れた泡を消す

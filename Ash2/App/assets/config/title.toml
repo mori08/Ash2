@@ -1,6 +1,7 @@
 logo_y = 160.0
 menu_y = 486.0
 menu_spacing = 60.0
+menu_fade_duration = 0.3   # 「はじめる」を押してからメニューが薄れて消えるまでの秒数
 button_width = 200.0
 button_height = 48.0
 background_color = "#E0E0E0"
@@ -109,3 +110,26 @@ speed_min = 35.0
 speed_max = 75.0
 radius_min = 2.5
 radius_max = 5.5
+
+# 開始演出で落ちて沈む主人公。entry_y は水に入る高さ（沼は奥の端が surface_y、手前の端が画面の下端）。
+# fall_speed は水に入るまで、sink_speed は水中で減速した後の速さ。
+# slowdown_time は速さの差が約 37% になるまでの秒数。
+# splash_count は水に入った瞬間の泡の数、trail_interval は沈む間に泡を出す間隔。
+# body_half_width と body_height は泡が出る体の周りの範囲。
+# 泡の rise・speed・radius は奥行きで縮小する前の値
+[dive]
+x = 640.0
+entry_y = 500.0
+fall_speed = 600.0
+sink_speed = 80.0
+slowdown_time = 0.1
+splash_count = 30
+trail_interval = 0.04
+body_half_width = 30.0
+body_height = 44.0
+rise_min = 60.0
+rise_max = 180.0
+speed_min = 60.0
+speed_max = 160.0
+radius_min = 10.0
+radius_max = 20.0

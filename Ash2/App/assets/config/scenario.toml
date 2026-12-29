@@ -14,18 +14,31 @@ wait = false
 action = "push"
 phase = "title"
 
-# 開始演出。目を閉じ切ってから本編へ切り替える（開くのは Stage1）
+# タイトルが開始演出を終えてから本編へ切り替える
+[[GameStart]]
+action = "reset"
+phase = "scenario"
+param = "Stage1"
+
+# 開始演出。タイトルの中の別のスタックで動くため、ここに reset を書くとタイトルの中に
+# 次の場面が入る。title_fall はタイトルの中でだけ進む
+[[TitleStart]]
+action = "push"
+phase = "title_fall"
+
+# 沈む様子を見せる
+[[TitleStart]]
+action = "push"
+phase = "wait"
+duration = 1.0
+
+# 沈み続ける中で目を閉じ切る（開くのは Stage1）
 [[TitleStart]]
 action = "push"
 phase = "vignette"
 param = "closed"
-duration = 0.8
+duration = 1.0
 wait = true
-
-[[TitleStart]]
-action = "reset"
-phase = "scenario"
-param = "Stage1"
 
 [[Stage1]]
 action = "push"

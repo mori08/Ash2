@@ -1,54 +1,29 @@
 #include "Phase/TitlePhase.hpp"
 
 #include "Component/Bubble.hpp"
+#include "Component/Diver.hpp"
 #include "Component/DrawColor.hpp"
 #include "Component/DrawPos.hpp"
 #include "Component/Drawable.hpp"
-#include "Component/FocusColor.hpp"
+#include "Component/FadeOut.hpp"
 #include "Component/Hierarchy.hpp"
 #include "Component/Ripple.hpp"
 #include "Component/Spark.hpp"
-#include "Config/TextCatalog.hpp"
 #include "Config/TitleConfig.hpp"
-#include "Debug/Debug.hpp"
-#include "Factory/MenuFactory.hpp"
 #include "Factory/PlantFactory.hpp"
 #include "Frame/FrameData.hpp"
-#include "Phase/ScenarioPhase.hpp"
+#include "Phase/TitleMenuPhase.hpp"
 #include "System/BubbleSystem.hpp"
-#include "System/FocusBurstSystem.hpp"
-#include "System/FocusColorSystem.hpp"
-#include "System/FocusUnderlineSystem.hpp"
-#include "System/MenuSystem.hpp"
+#include "System/DiverSystem.hpp"
+#include "System/FadeOutSystem.hpp"
 #include "System/PlantSwaySystem.hpp"
 #include "System/RippleSystem.hpp"
 #include "System/SparkSystem.hpp"
-#include "UiFonts.hpp"
 
 namespace {
 constexpr StringView kLogoTextureKey = U"assets/images/logo.png";
 /// 空の depth。背景（1.0）より手前、植物（0.5）より奥
 constexpr double kSkyDepth = 0.75;
-
-/// @brief ボタンに文字と選択色を付ける
-void AddButtonLook(
-    entt::registry& registry, entt::entity button, const LocalizedText& label,
-    const TitleConfig& config
-) {
-  registry.emplace<Drawable>(
-      button, TextDrawable{.text = label, .font = FontAsset{UiFonts::kLarge}}
-  );
-  registry.emplace<DrawColor>(
-      button, DrawColor{.color = config.buttonNormalColor}
-  );
-  registry.emplace<FocusColor>(
-      button,
-      FocusColor{
-          .normal = config.buttonNormalColor,
-          .focused = config.buttonFocusedColor
-      }
-  );
-}
 }  // namespace
 
 void TitlePhase::onAfterPush(entt::registry& registry) {
@@ -129,79 +104,45 @@ void TitlePhase::onAfterPush(entt::registry& registry) {
   );
   registry.emplace<DrawColor>(m_logo, DrawColor{.color = config.logoColor});
 
-  // 上下が互いを指すため、2ボタンを先に作ってから設定する
-  m_menu = registry.create();
-  const auto startButton = registry.create();
-  const auto quitButton = registry.create();
-  const double centerX = Scene::CenterF().x;
-  const SizeF buttonSize{config.buttonWidth, config.buttonHeight};
-
-  MenuFactory::SetupMenu(registry, m_menu, startButton);
-  MenuFactory::SetupButton(
-      registry, startButton, m_menu,
-      {.pos = Vec2{centerX, config.menuY},
-       .size = buttonSize,
-       .down = quitButton}
-  );
-  MenuFactory::SetupButton(
-      registry, quitButton, m_menu,
-      {.pos = Vec2{centerX, config.menuY + config.menuSpacing},
-       .size = buttonSize,
-       .up = startButton}
-  );
-  const auto& catalog = registry.ctx().get<TextCatalog>();
-  AddButtonLook(registry, startButton, catalog.text(config.startLabel), config);
-  AddButtonLook(registry, quitButton, catalog.text(config.quitLabel), config);
-
   m_bubbleWait = 0.0;
-  m_focusBurstWait = 0.0;
 
-  m_actions.clear();
-  // 開始演出は自分の上に積む。演出側が Reset するため、Title は終わりを待たない
-  m_actions[startButton] = [] {
-    APP_LOG(U"[TitlePhase] はじめる が押された");
-    return PhaseCommand{PhaseCommand::Push{
-        .nextPhase = std::make_unique<ScenarioPhase>(
-            ScenarioPhase::Param{.sectionName = String{kTitleStartSectionName}}
-        )
-    }};
-  };
-  m_actions[quitButton] = [] {
-    APP_LOG(U"[TitlePhase] おわる が押された");
-    return PhaseCommand{PhaseCommand::Exit{}};
-  };
+  m_inner.emplace(std::make_unique<TitleMenuPhase>(), registry);
 }
 
 PhaseCommand TitlePhase::update(
     entt::registry& registry, const FrameData& frameData
 ) {
-  PlantSwaySystem::Update(registry, frameData.dt);
+  updateBackground(registry, frameData);
+  if (!m_inner) throw Error{U"積まれていない TitlePhase が更新された"};
+  auto& inner = *m_inner;
+  inner.update(registry, frameData);
 
-  const auto [pressed, focusEntered] =
-      MenuSystem::Update(registry, frameData.input, m_menu);
-  FocusColorSystem::Update(registry);
-  FocusUnderlineSystem::Update(
-      registry, frameData.dt, focusEntered,
-      registry.ctx().get<TitleConfig>().focusUnderline
-  );
-  updateBubbles(registry, frameData, focusEntered);
-
-  if (!pressed) return PhaseCommand::None{};
-  const auto it = m_actions.find(*pressed);
-  if (it == m_actions.end()) {
-    throw Error{U"TitlePhase: 押されたボタンに対応する処理がありません"};
-  }
-  return it->second();
+  // 内側の Exit と Reset は内側のスタックにしか効かないため、外へはここで伝える
+  if (inner.isExitRequested()) return PhaseCommand::Exit{};
+  if (inner.isEmpty()) return PhaseCommand::Pop{};
+  return PhaseCommand::None{};
 }
 
 void TitlePhase::onBeforePop(entt::registry& registry) {
-  Hierarchy::DestroyWithChildren(registry, m_menu);
-  m_menu = entt::null;
+  if (!m_inner) throw Error{U"積まれていない TitlePhase が取り出された"};
+  auto& inner = *m_inner;
+  inner.clear(registry);
+  m_inner.reset();
   for (const auto plant : m_plants) {
     Hierarchy::DestroyWithChildren(registry, plant);
   }
   m_plants.clear();
   // 走査中に destroy しないよう、先に集める
+  const auto fading =
+      registry.view<FadeOut>() | std::ranges::to<Array<entt::entity>>();
+  for (const auto entity : fading) {
+    registry.destroy(entity);
+  }
+  const auto divers =
+      registry.view<Diver>() | std::ranges::to<Array<entt::entity>>();
+  for (const auto diver : divers) {
+    registry.destroy(diver);
+  }
   const auto bubbles =
       registry.view<Bubble>() | std::ranges::to<Array<entt::entity>>();
   for (const auto bubble : bubbles) {
@@ -225,19 +166,17 @@ void TitlePhase::onBeforePop(entt::registry& registry) {
   m_surfaceLine = entt::null;
   registry.destroy(m_background);
   m_background = entt::null;
-  m_actions.clear();
 }
 
-void TitlePhase::updateBubbles(
-    entt::registry& registry, const FrameData& frameData,
-    Optional<entt::entity> focusEntered
+void TitlePhase::updateBackground(
+    entt::registry& registry, const FrameData& frameData
 ) {
   const auto& config = registry.ctx().get<TitleConfig>();
   const auto& bubble = config.bubble;
-  const RectF swamp{
-      0.0, config.surfaceY, static_cast<double>(Scene::Width()),
-      Scene::Height() - config.surfaceY
-  };
+  const RectF swamp = config.swampArea(Scene::Size());
+
+  PlantSwaySystem::Update(registry, frameData.dt);
+  FadeOutSystem::Update(registry, frameData.dt);
 
   m_bubbleWait -= frameData.dt;
   while (m_bubbleWait <= 0.0) {
@@ -248,14 +187,7 @@ void TitlePhase::updateBubbles(
         );
     BubbleSystem::Spawn(registry, frameData, bubble, swamp);
   }
-  // 選択を素早く切り替えても泡が増え続けないよう、間隔を空ける
-  m_focusBurstWait -= frameData.dt;
-  if (focusEntered && m_focusBurstWait <= 0.0) {
-    m_focusBurstWait = config.focusBurst.cooldown;
-    FocusBurstSystem::Spawn(
-        registry, frameData, focusEntered, config.focusBurst, bubble, swamp
-    );
-  }
+  DiverSystem::Update(registry, frameData, config.dive, bubble, swamp);
   const auto pops = BubbleSystem::Update(registry, frameData);
 
   // 生まれたフレームで時間を進めないよう、Update の後に Spawn する

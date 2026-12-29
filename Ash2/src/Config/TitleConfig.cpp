@@ -152,6 +152,29 @@ ParseTableArray(const TOMLValue& toml, StringView key, ParseFn parse) {
   return burst;
 }
 
+[[nodiscard]] DiveConfig ParseDive(const TOMLValue& toml) {
+  const TomlTable t{TomlMember(toml, U"dive")};
+  const DiveConfig dive{
+      .x = t.get<double>(U"x"),
+      .entryY = ParsePositive(t, U"落下", U"entry_y"),
+      .fallSpeed = ParsePositive(t, U"落下", U"fall_speed"),
+      .sinkSpeed = ParsePositive(t, U"落下", U"sink_speed"),
+      .slowdownTime = ParsePositive(t, U"落下", U"slowdown_time"),
+      .splashCount = t.get<int32>(U"splash_count"),
+      // 0 以下だと、泡を出すループが終わらない
+      .trailInterval = ParsePositive(t, U"落下", U"trail_interval"),
+      .bodyHalfWidth = ParsePositive(t, U"落下", U"body_half_width"),
+      .bodyHeight = ParsePositive(t, U"落下", U"body_height"),
+      .rise = ParseRange(t, U"落下", U"rise"),
+      .speed = ParseRange(t, U"落下", U"speed"),
+      .radius = ParseRange(t, U"落下", U"radius"),
+  };
+  if (dive.splashCount < 0) {
+    throw Error{U"落下の splash_count が負"};
+  }
+  return dive;
+}
+
 }  // namespace
 
 TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
@@ -160,6 +183,7 @@ TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
       .logoY = t.get<double>(U"logo_y"),
       .menuY = t.get<double>(U"menu_y"),
       .menuSpacing = t.get<double>(U"menu_spacing"),
+      .menuFadeDuration = ParsePositive(t, U"メニュー", U"menu_fade_duration"),
       .buttonWidth = t.get<double>(U"button_width"),
       .buttonHeight = t.get<double>(U"button_height"),
       .backgroundColor = t.get<ColorF>(U"background_color"),
@@ -184,5 +208,6 @@ TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
       .spark = ParseSpark(toml),
       .focusUnderline = ParseFocusUnderline(toml),
       .focusBurst = ParseFocusBurst(toml),
+      .dive = ParseDive(toml),
   };
 }

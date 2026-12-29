@@ -23,7 +23,8 @@ void BubbleSystem::SpawnAt(
           .startY = startY,
           .depthRate = depthRate,
           .speed = param.speed * scale,
-          .popAlpha = config.popAlpha
+          .popAlpha = config.popAlpha,
+          .birthAlpha = param.birthAlpha
       }
   );
   // 奥の泡から順に描く
@@ -39,7 +40,7 @@ void BubbleSystem::SpawnAt(
       entity, CircleDrawable{.radius = param.radius * scale}
   );
   registry.emplace<DrawColor>(
-      entity, DrawColor{.color = ColorF{config.color, 0.0}}
+      entity, DrawColor{.color = ColorF{config.color, param.birthAlpha}}
   );
 }
 
@@ -60,6 +61,14 @@ void BubbleSystem::Spawn(
           .radius = config.radius
       }
   );
+}
+
+double BubbleSystem::PopY(
+    const BubbleConfig& config, const RectF& area, double startY, double rise
+) {
+  // SpawnAt の startY = popY + rise * scale(popY) を popY について解く
+  const double slope = rise * (1.0 - config.farScale) / area.h;
+  return (startY - rise * config.farScale + slope * area.y) / (1.0 + slope);
 }
 
 Array<BubblePop> BubbleSystem::Update(
@@ -84,7 +93,8 @@ Array<BubblePop> BubbleSystem::Update(
     // 生まれた位置で 0、割れる位置で 1
     const double progress =
         (bubble.startY - drawPos.pos.y) / (bubble.startY - bubble.popY);
-    drawColor.color.a = bubble.popAlpha * progress * progress;
+    drawColor.color.a =
+        Math::Lerp(bubble.birthAlpha, bubble.popAlpha, progress * progress);
   }
   for (const auto entity : popped) {
     registry.destroy(entity);

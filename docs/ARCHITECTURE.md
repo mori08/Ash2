@@ -138,6 +138,16 @@ EnTT を使用し、実体（Entity）とデータ（Component）、処理（Sys
 次に動くのは下に残っていたフェーズになる。`WaitPhase` のような汎用のフェーズが、呼び出し元
 ごとの遷移先を持たずに済む。
 
+### フェーズは自分のスタックを持てる
+
+フェーズは内側に別の `PhaseStack` を持てる。持ち主が毎フレーム自分の受け持ちと内側の両方を
+更新するので、下に残るものを動かしたまま、その上の流れだけを入れ替えられる。`TitlePhase` は
+背景を動かし続けながら、内側でメニューと開始演出を切り替える。
+
+- 内側が空になったら流れは終わりで、次に何をするかは持ち主が決める
+- `Reset` は自分のいるスタックだけを入れ替える
+- 持ち主は `onBeforePop` の先頭で内側を `clear` する
+
 ### ScenarioPhase だけが進行順を知る
 
 画面の流れは C++ ではなく `assets/config/scenario.toml` にある。`Main.cpp` が最初に積むのは、
@@ -149,16 +159,18 @@ EnTT を使用し、実体（Entity）とデータ（Component）、処理（Sys
 知らない。
 
 ```
-ScenarioPhase(GameStart)   ← TitleStart の reset まで下に残る
-  └ push → TitlePhase
-       └ push → ScenarioPhase(TitleStart)
+ScenarioPhase(GameStart)   ← TitlePhase が Pop するまで下に残る
+  └ push → TitlePhase ── 内側のスタック: TitleMenuPhase
+                          └ reset → ScenarioPhase(TitleStart)
+── TitlePhase が Pop（内側が空）──
+ScenarioPhase(GameStart)
 ── reset（全 Pop）──
 ScenarioPhase(Stage1)
   └ push → StagePhase
 ```
 
-`Reset` はスタックの全フェーズを `onBeforePop` を経て取り除く。開始演出の最後のステップが
-本編へ `Reset` するので、`TitlePhase` は自分の終わりを知らずに済む。
+`Reset` はスタックの全フェーズを `onBeforePop` を経て取り除く。`TitlePhase` は内側の開始演出が
+終わると `Pop` するだけで、本編への切り替えは `GameStart` の次のステップが行う。
 
 TOML を読むのは Config 層で、具象フェーズを知らない。
 
@@ -282,4 +294,4 @@ XInputAction ────────┴→ InputDeviceSelector ── InputStat
 **ビネットはフェーズに属さない。** 画面の縁の暗がりはゲーム全体で1つのエンティティで、起動時に
 作り、フェーズの切り替えをまたいで残る。`Main.cpp` が毎フレーム `VignetteSystem` を呼んで
 変化を進めるので、先頭のフェーズが何であっても止まらない。フェーズは行き先の見た目を
-指定するだけで、目を閉じて場面を切り替える流れはシナリオの手順として書く。
+指定するだけ。

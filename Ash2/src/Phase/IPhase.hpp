@@ -26,6 +26,8 @@ class PhaseCommand {
   };
 
   /// @brief スタックをクリアして積む
+  /// @note 対象は自分のいるスタックだけ。そのスタックを持つフェーズがいる
+  /// 外側のスタックは変わらない
   struct Reset {
     std::unique_ptr<IPhase> nextPhase;
   };

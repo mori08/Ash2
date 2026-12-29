@@ -15,6 +15,13 @@ class PhaseStack {
   /// @brief `PhaseCommand::Exit` を受け取り、アプリの終了が要求されたか
   [[nodiscard]] bool isExitRequested() const { return m_exitRequested; }
 
+  /// @brief フェーズが1つも残っていないか
+  [[nodiscard]] bool isEmpty() const { return m_stack.empty(); }
+
+  /// @brief すべてのフェーズを上から順に `onBeforePop` を呼んで取り出す
+  /// @note 別のスタックを持つフェーズは、自分の `onBeforePop` の先頭で呼ぶ
+  void clear(entt::registry& registry);
+
  private:
   /// @brief スタックの先頭フェーズを取り出す
   void pop(entt::registry& registry);

@@ -2,15 +2,15 @@
 #include <Siv3D.hpp>
 
 #include <entt/entt.hpp>
-#include <functional>
 
 #include "IPhase.hpp"
+#include "Phase/PhaseStack.hpp"
 
-/// 「はじめる」で積む開始演出のシナリオセクション名
-inline constexpr StringView kTitleStartSectionName = U"TitleStart";
-
-/// @brief タイトル画面フェーズ（背景・水面線・植物・昇る泡と火の粉・ロゴと
-/// 「はじめる」「おわる」のメニュー）
+/// @brief
+/// タイトル画面フェーズ（背景・水面線・植物・昇る泡と火の粉・ロゴと、開始演出で
+/// 落ちて沈む主人公）
+///
+/// メニューと開始演出は内側のスタックで動かす。
 class TitlePhase : public IPhase {
  public:
   /// @brief TitlePhase の生成パラメータ（引数なし）
@@ -20,33 +20,29 @@ class TitlePhase : public IPhase {
 
   explicit TitlePhase(const Param& /*param*/) : TitlePhase() {}
 
-  /// @brief 背景・空・水面線・植物・ロゴとメニュー（2ボタン）を生成し、
-  /// 押されたボタンと処理の対応表を作る
+  /// @brief 背景・空・水面線・植物・ロゴを生成し、内側のスタックに
+  /// `TitleMenuPhase` を積む
   void onAfterPush(entt::registry& registry) override;
 
   /// @brief
-  /// 植物・メニュー・選択中の下線・泡・波紋・火の粉を更新し、押されたボタンの
-  /// 処理の結果を返す
+  /// 植物・薄れるメニュー・主人公・泡・波紋・火の粉を更新してから、内側のスタックを
+  /// 更新する
   /// @note 泡は最初の呼び出しで1つ出し、以降は設定の間隔（ばらつきあり）で出す
-  /// @return 押されたボタンの処理が返す `PhaseCommand`。押されていなければ
-  /// `None`
+  /// @return 内側で終了が要求されたら `Exit`、内側のスタックが空になったら
+  /// `Pop`、それ以外は `None`
   [[nodiscard]] PhaseCommand update(
       entt::registry& registry, const FrameData& frameData
   ) override;
 
-  /// @brief 背景・空・水面線・植物・泡・波紋・火の粉・ロゴとメニューの
-  /// エンティティを破棄し、対応表を空にする
+  /// @brief 内側のスタックを片付け、背景・空・水面線・植物・薄れる途中の
+  /// メニュー・主人公・泡・波紋・火の粉・ロゴのエンティティを破棄する
   void onBeforePop(entt::registry& registry) override;
 
  private:
   /// @brief
-  /// 間隔が来たら泡を出し、選ばれたボタンの周りにも泡を出し、出ている泡を
-  /// 昇らせ、割れた所に波紋と火の粉を出す
-  /// @param focusEntered このフレームに選択が移った先のボタン
-  void updateBubbles(
-      entt::registry& registry, const FrameData& frameData,
-      Optional<entt::entity> focusEntered
-  );
+  /// 植物を揺らし、消えるメニューを薄れさせ、間隔が来たら泡を出し、主人公を沈ませ、出ている泡を昇らせ、
+  /// 割れた所に波紋と火の粉を出す
+  void updateBackground(entt::registry& registry, const FrameData& frameData);
 
   /// 背景（画面全体の矩形）のエンティティ
   entt::entity m_background = entt::null;
@@ -58,12 +54,8 @@ class TitlePhase : public IPhase {
   entt::entity m_logo = entt::null;
   /// 植物の親エンティティ（子は棒）
   Array<entt::entity> m_plants;
-  /// メニューの親エンティティ（子はボタン）
-  entt::entity m_menu = entt::null;
   /// 次の泡を出すまでの残り秒数。0 以下になったら出す
   double m_bubbleWait = 0.0;
-  /// 選ばれた瞬間の泡を次に出せるようになるまでの残り秒数。0 以下なら出せる
-  double m_focusBurstWait = 0.0;
-  /// ボタンのエンティティ → 押されたときの処理
-  HashTable<entt::entity, std::function<PhaseCommand()>> m_actions;
+  /// メニューと開始演出を動かすスタック（積まれている間だけ値を持つ）
+  Optional<PhaseStack> m_inner;
 };
