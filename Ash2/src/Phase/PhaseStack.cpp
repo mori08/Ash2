@@ -23,15 +23,19 @@ void PhaseStack::update(entt::registry& registry, const FrameData& frameData) {
             push(registry, std::move(cmd.nextPhase));
           },
           [&](PhaseCommand::Reset& cmd) {
-            while (not m_stack.empty()) {
-              pop(registry);
-            }
+            clear(registry);
             push(registry, std::move(cmd.nextPhase));
           },
           [&](const PhaseCommand::Exit&) { m_exitRequested = true; },
       },
       command.value()
   );
+}
+
+void PhaseStack::clear(entt::registry& registry) {
+  while (not m_stack.empty()) {
+    pop(registry);
+  }
 }
 
 void PhaseStack::pop(entt::registry& registry) {

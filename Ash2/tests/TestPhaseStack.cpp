@@ -8,6 +8,9 @@
 namespace {
 
 struct PhaseSpy {
+  /// 設定すると、onBeforePop でこの名前を追記する
+  Array<String>* popLog = nullptr;
+  String name;
   int32 afterPushCount = 0;
   int32 beforePopCount = 0;
   int32 updateCount = 0;
@@ -31,7 +34,12 @@ class MockPhase : public IPhase {
       : m_spy(std::move(spy)), m_cmd(cmd), m_next(std::move(next)) {}
 
   void onAfterPush(entt::registry&) override { m_spy->afterPushCount++; }
-  void onBeforePop(entt::registry&) override { m_spy->beforePopCount++; }
+  void onBeforePop(entt::registry&) override {
+    m_spy->beforePopCount++;
+    if (m_spy->popLog != nullptr) {
+      m_spy->popLog->push_back(m_spy->name);
+    }
+  }
 
   /// @note Push / Reset は次のフェーズを渡し切るので1回だけ返し、
   ///       以降は None を返す
@@ -157,6 +165,40 @@ TEST_CASE("PhaseStack - Reset command pops all phases then pushes new phase") {
   stack.update(registry, FrameData{});
   REQUIRE(next->updateCount == 1);
   REQUIRE(bottom->updateCount == 1);
+}
+
+TEST_CASE("PhaseStack::isEmpty - true after the last phase pops") {
+  entt::registry registry;
+  auto spy = std::make_shared<PhaseSpy>();
+  PhaseStack stack{
+      std::make_unique<MockPhase>(spy, MockCommand::Pop), registry
+  };
+
+  REQUIRE_FALSE(stack.isEmpty());
+  stack.update(registry, FrameData{});
+  REQUIRE(stack.isEmpty());
+}
+
+TEST_CASE("PhaseStack::clear - calls onBeforePop from the top") {
+  entt::registry registry;
+  Array<String> popLog;
+  auto bottom = std::make_shared<PhaseSpy>(
+      PhaseSpy{.popLog = &popLog, .name = U"bottom"}
+  );
+  auto top =
+      std::make_shared<PhaseSpy>(PhaseSpy{.popLog = &popLog, .name = U"top"});
+  PhaseStack stack{
+      std::make_unique<MockPhase>(
+          bottom, MockCommand::Push, std::make_unique<MockPhase>(top)
+      ),
+      registry
+  };
+  stack.update(registry, FrameData{});  // bottom が top を積む
+
+  stack.clear(registry);
+
+  REQUIRE(popLog == Array<String>{U"top", U"bottom"});
+  REQUIRE(stack.isEmpty());
 }
 
 TEST_CASE("PhaseStack - Exit command requests exit") {
