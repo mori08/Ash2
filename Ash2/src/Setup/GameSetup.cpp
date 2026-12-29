@@ -15,7 +15,7 @@
 #include "Factory/StageData.hpp"
 #include "Factory/VignetteFactory.hpp"
 #include "Phase/PhaseLoaders.hpp"
-#include "Phase/TitlePhase.hpp"
+#include "Phase/TitleMenuPhase.hpp"
 #include "Setup/Asset.hpp"
 #include "Setup/TextSetup.hpp"
 #include "Setup/WindowPreset.hpp"

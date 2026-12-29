@@ -140,6 +140,8 @@
     <ClCompile Include="src\Factory\VignetteFactory.cpp" />
     <ClCompile Include="src\System\PlantSwaySystem.cpp" />
     <ClCompile Include="src\System\BubbleSystem.cpp" />
+    <ClCompile Include="src\System\DiverSystem.cpp" />
+    <ClCompile Include="src\Factory\DiverFactory.cpp" />
     <ClCompile Include="src\System\RippleSystem.cpp" />
     <ClCompile Include="src\System\SparkSystem.cpp" />
     <ClCompile Include="src\System\FocusUnderlineSystem.cpp" />
@@ -155,6 +157,8 @@
     <ClCompile Include="src\Phase\StageGameOverPhase.cpp" />
     <ClCompile Include="src\Phase\TestMenuPhase.cpp" />
     <ClCompile Include="src\Phase\TitlePhase.cpp" />
+    <ClCompile Include="src\Phase\TitleMenuPhase.cpp" />
+    <ClCompile Include="src\Phase\TitleFallPhase.cpp" />
     <ClCompile Include="src\Phase\AnimationViewerPhase.cpp" />
     <ClCompile Include="src\Phase\WaitPhase.cpp" />
     <ClCompile Include="src\Phase\VignettePhase.cpp" />
@@ -226,6 +230,9 @@
     <ClCompile Include="tests\TestTextTable.cpp" />
     <ClCompile Include="tests\TestMenuSystem.cpp" />
     <ClCompile Include="tests\TestTitlePhase.cpp" />
+    <ClCompile Include="tests\TestTitleMenuPhase.cpp" />
+    <ClCompile Include="tests\TestTitleFallPhase.cpp" />
+    <ClCompile Include="tests\TestDiverSystem.cpp" />
     <ClCompile Include="tests\TestPlantSwaySystem.cpp" />
     <ClCompile Include="tests\TestBubbleSystem.cpp" />
     <ClCompile Include="tests\TestRippleSystem.cpp" />
@@ -508,6 +515,9 @@
     <ClInclude Include="src\Component\Plant.hpp" />
     <ClInclude Include="src\Component\Bubble.hpp" />
     <ClInclude Include="src\System\BubbleSystem.hpp" />
+    <ClInclude Include="src\Component\Diver.hpp" />
+    <ClInclude Include="src\System\DiverSystem.hpp" />
+    <ClInclude Include="src\Factory\DiverFactory.hpp" />
     <ClInclude Include="src\System\RippleSystem.hpp" />
     <ClInclude Include="src\Component\Ripple.hpp" />
     <ClInclude Include="src\System\SparkSystem.hpp" />
@@ -536,6 +546,9 @@
     <ClInclude Include="src\Phase\StageGameOverPhase.hpp" />
     <ClInclude Include="src\Phase\TestMenuPhase.hpp" />
     <ClInclude Include="src\Phase\TitlePhase.hpp" />
+    <ClInclude Include="src\Phase\TitleMenuPhase.hpp" />
+    <ClInclude Include="src\Phase\TitleFallPhase.hpp" />
+    <ClInclude Include="tests\Support\TitleTestSetup.hpp" />
     <ClInclude Include="src\Phase\AnimationViewerPhase.hpp" />
     <ClInclude Include="src\Phase\IPhase.hpp" />
     <ClInclude Include="src\Phase\PhaseStack.hpp" />

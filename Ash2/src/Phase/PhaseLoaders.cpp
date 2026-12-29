@@ -5,6 +5,7 @@
 #include "Phase/ScenarioPhase.hpp"
 #include "Phase/StagePhase.hpp"
 #include "Phase/TestMenuPhase.hpp"
+#include "Phase/TitleFallPhase.hpp"
 #include "Phase/TitlePhase.hpp"
 #include "Phase/VignettePhase.hpp"
 #include "Phase/WaitPhase.hpp"
@@ -68,6 +69,12 @@ const PhaseLoaderTable& GetPhaseLoaders() {
        MakeLoader<TitlePhase>([](const TOMLValue&) -> TitlePhase::Param {
          return TitlePhase::Param{};
        })},
+      {U"title_fall",
+       MakeLoader<TitleFallPhase>(
+           [](const TOMLValue&) -> TitleFallPhase::Param {
+             return TitleFallPhase::Param{};
+           }
+       )},
       {U"animation_viewer",
        MakeLoader<AnimationViewerPhase>(
            [](const TOMLValue& step) -> AnimationViewerPhase::Param {

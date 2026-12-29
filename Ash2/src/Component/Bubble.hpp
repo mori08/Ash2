@@ -12,6 +12,8 @@ struct Bubble {
   double depthRate;
   /// 昇る速さ（px/秒。奥行きで縮小済み）
   double speed;
-  /// 割れるときの不透明度（生まれたときは 0）
+  /// 割れるときの不透明度
   double popAlpha;
+  /// 生まれたときの不透明度
+  double birthAlpha = 0.0;
 };

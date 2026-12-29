@@ -132,6 +132,37 @@ struct FocusBurstConfig {
   ValueRange radius;
 };
 
+/// @brief 開始演出で主人公が落ちて沈む動きと、そのとき出す泡
+///
+/// 泡の距離・速さ・半径は奥行きの倍率を掛ける前の値。色・奥行きの倍率・濃さは
+/// `BubbleConfig` と共有する。
+struct DiveConfig {
+  /// 落ちる位置の x 座標（論理座標、px）
+  double x;
+  /// 水に入る位置の y 座標（論理座標、px。0 より大きい）
+  double entryY;
+  /// 水に入るまでの速さ（px/秒。0 より大きい）
+  double fallSpeed;
+  /// 水中で減速した後の速さ（px/秒。0 より大きい）
+  double sinkSpeed;
+  /// 水中で `sinkSpeed` との差が約 37% になるまでの秒数（0 より大きい）
+  double slowdownTime;
+  /// 水に入った瞬間の泡の数（0 以上）
+  int32 splashCount;
+  /// 沈む間に泡を1つ出す間隔（秒。0 より大きい）
+  double trailInterval;
+  /// 泡が出る範囲の、体の中心から左右の端まで（px。0 より大きい）
+  double bodyHalfWidth;
+  /// 泡が出る範囲の、体の下端から上の端まで（px。0 より大きい）
+  double bodyHeight;
+  /// 泡の昇る距離（px）
+  ValueRange rise;
+  /// 泡の昇る速さ（px/秒）
+  ValueRange speed;
+  /// 泡の半径（px）
+  ValueRange radius;
+};
+
 /// @brief タイトル画面の配置・色の設定値
 struct TitleConfig {
   /// ロゴの中心の y 座標（論理座標、px）
@@ -140,6 +171,8 @@ struct TitleConfig {
   double menuY;
   /// ボタンの中心同士の縦の間隔（px）
   double menuSpacing;
+  /// 「はじめる」を押してからメニューが薄れて消えるまでの秒数（0 より大きい）
+  double menuFadeDuration;
   /// ボタンの当たり範囲の幅（px）
   double buttonWidth;
   /// ボタンの当たり範囲の高さ（px）
@@ -184,11 +217,19 @@ struct TitleConfig {
   FocusUnderlineConfig focusUnderline;
   /// ボタンが選ばれた瞬間に出す泡の出方
   FocusBurstConfig focusBurst;
+  /// 開始演出で主人公が落ちて沈む動き
+  DiveConfig dive;
+
+  /// @brief 沼の範囲（上端が水面、下端が画面の下端）
+  /// @param sceneSize 画面の大きさ（px）
+  [[nodiscard]] RectF swampArea(const SizeF& sceneSize) const {
+    return RectF{0.0, surfaceY, sceneSize.x, sceneSize.y - surfaceY};
+  }
 
   /// @brief TOML からタイトル画面の設定を生成する
   /// @throw Error 必須キーの欠落・型違い、ラベルの `text_id` が不正なとき、
   /// `period` が 0 以下のとき、
   /// `[bubble]` `[ripple]` `[spark]` `[focus_underline]` `[focus_burst]`
-  /// の値が不正なとき
+  /// `[dive]` の値が不正なとき
   [[nodiscard]] static TitleConfig FromToml(const TOMLValue& toml);
 };
