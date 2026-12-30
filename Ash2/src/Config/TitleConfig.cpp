@@ -90,15 +90,19 @@ ParseTableArray(const TOMLValue& toml, StringView key, ParseFn parse) {
   return bubble;
 }
 
-[[nodiscard]] RippleConfig ParseRipple(const TOMLValue& toml) {
-  const TomlTable t{TomlMember(toml, U"ripple")};
+/// @param toml 波紋1つ分のテーブル
+/// @param tableName エラーの文に使う名前
+[[nodiscard]] RippleConfig ParseRipple(
+    const TOMLValue& toml, StringView tableName
+) {
+  const TomlTable t{toml};
   return RippleConfig{
       .color = t.get<ColorF>(U"color"),
-      .life = ParsePositive(t, U"波紋", U"life"),
-      .startRadius = ParsePositive(t, U"波紋", U"start_radius"),
-      .endRadius = ParsePositive(t, U"波紋", U"end_radius"),
-      .aspect = ParsePositive(t, U"波紋", U"aspect"),
-      .thickness = ParsePositive(t, U"波紋", U"thickness"),
+      .life = ParsePositive(t, tableName, U"life"),
+      .startRadius = ParsePositive(t, tableName, U"start_radius"),
+      .endRadius = ParsePositive(t, tableName, U"end_radius"),
+      .aspect = ParsePositive(t, tableName, U"aspect"),
+      .thickness = ParsePositive(t, tableName, U"thickness"),
       .farScale = t.get<double>(U"far_scale"),
   };
 }
@@ -155,6 +159,7 @@ ParseTableArray(const TOMLValue& toml, StringView key, ParseFn parse) {
 [[nodiscard]] DiveConfig ParseDive(const TOMLValue& toml) {
   const TomlTable t{TomlMember(toml, U"dive")};
   const DiveConfig dive{
+      .color = t.get<ColorF>(U"color"),
       .x = t.get<double>(U"x"),
       .entryY = ParsePositive(t, U"落下", U"entry_y"),
       .fallSpeed = ParsePositive(t, U"落下", U"fall_speed"),
@@ -165,12 +170,23 @@ ParseTableArray(const TOMLValue& toml, StringView key, ParseFn parse) {
       .trailInterval = ParsePositive(t, U"落下", U"trail_interval"),
       .bodyHalfWidth = ParsePositive(t, U"落下", U"body_half_width"),
       .bodyHeight = ParsePositive(t, U"落下", U"body_height"),
+      .popSpread = ParsePositive(t, U"落下", U"pop_spread"),
       .rise = ParseRange(t, U"落下", U"rise"),
       .speed = ParseRange(t, U"落下", U"speed"),
       .radius = ParseRange(t, U"落下", U"radius"),
+      .sparkSplash = {
+          .count = t.get<int32>(U"spark_count"),
+          .speed = ParseRange(t, U"落下", U"spark_speed"),
+          .angle = ParsePositive(t, U"落下", U"spark_angle"),
+          .slowdownTime = ParsePositive(t, U"落下", U"spark_slowdown_time"),
+          .size = ParseRange(t, U"落下", U"spark_size"),
+      },
   };
   if (dive.splashCount < 0) {
     throw Error{U"落下の splash_count が負"};
+  }
+  if (dive.sparkSplash.count < 0) {
+    throw Error{U"落下の spark_count が負"};
   }
   return dive;
 }
@@ -204,10 +220,12 @@ TitleConfig TitleConfig::FromToml(const TOMLValue& toml) {
       ),
       .plants = ParseTableArray<PlantConfig>(toml, U"plants", ParsePlant),
       .bubble = ParseBubble(toml),
-      .ripple = ParseRipple(toml),
+      .ripple = ParseRipple(TomlMember(toml, U"ripple"), U"波紋"),
       .spark = ParseSpark(toml),
       .focusUnderline = ParseFocusUnderline(toml),
       .focusBurst = ParseFocusBurst(toml),
       .dive = ParseDive(toml),
+      .diveRipple =
+          ParseRipple(TomlMember(toml, U"dive_ripple"), U"着水の波紋"),
   };
 }

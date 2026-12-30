@@ -15,12 +15,12 @@ namespace {
 }  // namespace
 
 void RippleSystem::Spawn(
-    entt::registry& registry, const Array<BubblePop>& pops,
+    entt::registry& registry, const Array<SurfacePoint>& points,
     const RippleConfig& config
 ) {
-  for (const auto& pop : pops) {
+  for (const auto& point : points) {
     // 水面で farScale、下端で 1
-    const double scale = Math::Lerp(config.farScale, 1.0, pop.depthRate);
+    const double scale = Math::Lerp(config.farScale, 1.0, point.depthRate);
     const double startRadius = config.startRadius * scale;
 
     const auto entity = registry.create();
@@ -38,7 +38,9 @@ void RippleSystem::Spawn(
     registry.emplace<DrawPos>(
         entity,
         DrawPos{
-            .pos = pop.pos, .layer = DrawLayer::kBackground, .depth = -pop.pos.y
+            .pos = point.pos,
+            .layer = DrawLayer::kBackground,
+            .depth = -point.pos.y
         }
     );
     registry.emplace<Drawable>(

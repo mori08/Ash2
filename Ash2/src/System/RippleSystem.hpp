@@ -6,14 +6,14 @@
 #include "Config/TitleConfig.hpp"
 #include "System/BubbleSystem.hpp"
 
-/// @brief 泡が割れた所に波紋を出し、広げ、寿命が来たら消すシステム
+/// @brief 泡が割れた所と着水した所に波紋を出し、広げ、消すシステム
 class RippleSystem {
  public:
-  /// @brief 割れた泡ごとに波紋を1つ作る
+  /// @brief 渡された位置ごとに波紋を1つ作る
   /// @note 経過 0 秒・始まりの半径・不透明度 1 で作る。奥（上）の波紋ほど
   /// 小さい。生まれたフレームで時間を進めないよう、`Update` の後に呼ぶ
   static void Spawn(
-      entt::registry& registry, const Array<BubblePop>& pops,
+      entt::registry& registry, const Array<SurfacePoint>& points,
       const RippleConfig& config
   );
 

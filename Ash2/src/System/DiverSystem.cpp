@@ -2,11 +2,13 @@
 
 #include "Component/Diver.hpp"
 #include "Component/DrawPos.hpp"
-#include "System/BubbleSystem.hpp"
 
 namespace {
 
 /// @brief 体の周りに、出た瞬間から見える泡を1つ出す
+///
+/// 泡は水に入った位置の真下を昇り、その水面で割れる。体がまだ水面より上に
+/// あるときは、水面のすぐ下から出す。
 /// @param bodyBottom 体の下端中央（画面座標、px）
 void SpawnBodyBubble(
     entt::registry& registry, const FrameData& frameData,
@@ -16,14 +18,15 @@ void SpawnBodyBubble(
   const double startX =
       bodyBottom.x +
       frameData.random.range(-dive.bodyHalfWidth, dive.bodyHalfWidth);
-  const double startY =
+  const double bodyY =
       bodyBottom.y - frameData.random.range(0.0, dive.bodyHeight);
-  const double rise = frameData.random.range(dive.rise.min, dive.rise.max);
-  // 昇る距離しだいで沼の外に出るため、割れる位置を沼の範囲に収める
   const double popY = Clamp(
-      BubbleSystem::PopY(bubble, area, startY, rise), area.y + bubble.popMargin,
-      area.y + area.h
+      dive.entryY + frameData.random.range(-dive.popSpread, dive.popSpread),
+      area.y + bubble.popMargin, area.y + area.h
   );
+  const double rise =
+      Max(frameData.random.range(dive.rise.min, dive.rise.max),
+          BubbleSystem::RiseBetween(bubble, area, bodyY, popY));
   BubbleSystem::SpawnAt(
       registry, bubble, area,
       BubbleParam{
@@ -38,7 +41,7 @@ void SpawnBodyBubble(
 
 }  // namespace
 
-void DiverSystem::Update(
+Array<SurfacePoint> DiverSystem::Update(
     entt::registry& registry, const FrameData& frameData,
     const DiveConfig& dive, const BubbleConfig& bubble, const RectF& area
 ) {
@@ -61,11 +64,18 @@ void DiverSystem::Update(
   }
 
   Array<entt::entity> entered;
+  Array<SurfacePoint> entries;
   for (const auto [entity, diver, drawPos] :
        registry.view<const Diver, DrawPos>(entt::exclude<Submerged>).each()) {
     drawPos.pos.y += diver.speed * frameData.dt;
     if (drawPos.pos.y < dive.entryY) continue;
     entered.push_back(entity);
+    entries.push_back(
+        SurfacePoint{
+            .pos = Vec2{drawPos.pos.x, dive.entryY},
+            .depthRate = (dive.entryY - area.y) / area.h
+        }
+    );
     for (int32 i = 0; i < dive.splashCount; ++i) {
       SpawnBodyBubble(registry, frameData, drawPos.pos, dive, bubble, area);
     }
@@ -75,4 +85,5 @@ void DiverSystem::Update(
         entity, Submerged{.bubbleWait = dive.trailInterval}
     );
   }
+  return entries;
 }

@@ -73,10 +73,10 @@ far_scale = 0.35
 [spark]
 color = "#FFFFFF"
 shadow_color = "#FF400D"
-radius = 2.0
-blur = 10.0
-spread = 2.0
-far_scale = 0.35
+radius = 3.5
+blur = 16.0
+spread = 3.0
+far_scale = 0.5
 rise_speed_min = 25.0
 rise_speed_max = 40.0
 sway_amplitude_min = 8.0
@@ -112,12 +112,18 @@ radius_min = 2.5
 radius_max = 5.5
 
 # 開始演出で落ちて沈む主人公。entry_y は水に入る高さ（沼は奥の端が surface_y、手前の端が画面の下端）。
+# color は主人公の絵に掛ける色。黒で影絵になる。
 # fall_speed は水に入るまで、sink_speed は水中で減速した後の速さ。
 # slowdown_time は速さの差が約 37% になるまでの秒数。
 # splash_count は水に入った瞬間の泡の数、trail_interval は沈む間に泡を出す間隔。
 # body_half_width と body_height は泡が出る体の周りの範囲。
-# 泡の rise・speed・radius は奥行きで縮小する前の値
+# 泡は entry_y の水面で割れる。pop_spread はその縦のばらつき（±px）。
+# rise は泡の昇る距離の下限で、体がこれより深ければ体の所から昇る。
+# 泡の rise・speed・radius は奥行きで縮小する前の値。
+# spark_* は水に入った瞬間に飛び散る火の粉。angle は真上から左右への最大の開き（度）、
+# slowdown_time は勢いが約 37% に落ちるまでの秒数、size は [spark] の大きさに掛ける倍率
 [dive]
+color = "#000000"
 x = 640.0
 entry_y = 500.0
 fall_speed = 600.0
@@ -127,9 +133,27 @@ splash_count = 30
 trail_interval = 0.04
 body_half_width = 30.0
 body_height = 44.0
-rise_min = 60.0
-rise_max = 180.0
+pop_spread = 8.0
+rise_min = 30.0
+rise_max = 110.0
 speed_min = 60.0
 speed_max = 160.0
-radius_min = 10.0
-radius_max = 20.0
+radius_min = 4.0
+radius_max = 10.0
+spark_count = 60
+spark_speed_min = 175.0
+spark_speed_max = 1300.0
+spark_angle = 50.0
+spark_slowdown_time = 0.25
+spark_size_min = 0.5
+spark_size_max = 1.25
+
+# 主人公が水に入った位置から広がる波紋。項目の意味は [ripple] と同じ
+[dive_ripple]
+color = "#1F1F1F"
+life = 2.5
+start_radius = 40.0
+end_radius = 330.0
+aspect = 0.3
+thickness = 4.0
+far_scale = 0.35

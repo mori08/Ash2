@@ -1,4 +1,5 @@
 #pragma once
+#include <Siv3D.hpp>
 
 /// @brief 火の粉の動き（`DrawPos`・`DrawColor`・`ShadowedCircleDrawable`
 /// と組で使う）
@@ -19,4 +20,14 @@ struct Spark {
   double age;
   /// 画面の上端から出てから消すまでの余裕（px）
   double offscreenMargin;
+};
+
+/// @brief しぶきとして飛び出した `Spark` に残っている勢い
+///
+/// `Spark` の昇る動きと横揺れに上乗せし、時間とともに 0 へ近づく。
+struct SparkBurst {
+  /// 今の勢い（px/秒。奥行きの倍率を掛け済み）
+  Vec2 velocity;
+  /// 勢いが約 37% に落ちるまでの秒数
+  double slowdownTime;
 };
