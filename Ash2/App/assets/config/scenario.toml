@@ -3,11 +3,19 @@ action = "reset"
 phase = "scenario"
 param = "GameStart"
 
+# 目を閉じた状態から始め、開きながらタイトルを見せる
+[[GameStart]]
+action = "push"
+phase = "vignette"
+param = "closed"
+duration = 0.0
+wait = false
+
 [[GameStart]]
 action = "push"
 phase = "vignette"
 param = "title"
-duration = 0.0
+duration = 1.2
 wait = false
 
 [[GameStart]]
@@ -26,13 +34,7 @@ param = "Stage1"
 action = "push"
 phase = "title_fall"
 
-# 沈む様子を見せる
-[[TitleStart]]
-action = "push"
-phase = "wait"
-duration = 1.0
-
-# 沈み続ける中で目を閉じ切る（開くのは Stage1）
+# 水に入ったらすぐ、沈み続ける中で目を閉じ切る（開くのは Stage1）
 [[TitleStart]]
 action = "push"
 phase = "vignette"
