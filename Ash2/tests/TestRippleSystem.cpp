@@ -21,12 +21,12 @@ const RippleConfig kConfig{
     .farScale = 0.5,
 };
 
-/// @brief 水面（0）・画面の下端（1）で割れた泡の知らせから波紋を作る
+/// @brief 水面（0）・画面の下端（1）で泡が割れた位置から波紋を作る
 /// @note registry に波紋がまだ無いときだけ使う（2つ目以降は view から取れない）
 entt::entity SpawnAt(entt::registry& registry, double depthRate) {
   RippleSystem::Spawn(
-      registry, {BubblePop{.pos = Vec2{50.0, 200.0}, .depthRate = depthRate}},
-      kConfig
+      registry,
+      {SurfacePoint{.pos = Vec2{50.0, 200.0}, .depthRate = depthRate}}, kConfig
   );
   return registry.view<Ripple>().back();
 }
@@ -42,8 +42,8 @@ TEST_CASE("RippleSystem::Spawn - creates one ripple per pop") {
   entt::registry registry;
   RippleSystem::Spawn(
       registry,
-      {BubblePop{.pos = Vec2{10.0, 200.0}, .depthRate = 0.2},
-       BubblePop{.pos = Vec2{20.0, 300.0}, .depthRate = 0.8}},
+      {SurfacePoint{.pos = Vec2{10.0, 200.0}, .depthRate = 0.2},
+       SurfacePoint{.pos = Vec2{20.0, 300.0}, .depthRate = 0.8}},
       kConfig
   );
 

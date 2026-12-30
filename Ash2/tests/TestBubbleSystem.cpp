@@ -171,22 +171,23 @@ TEST_CASE("BubbleSystem::Update - birth alpha is kept from the start") {
   REQUIRE(registry.get<DrawColor>(bubble).color.a == Approx(kConfig.popAlpha));
 }
 
-TEST_CASE("BubbleSystem::PopY - the bubble is born at the given height") {
+TEST_CASE("BubbleSystem::RiseBetween - the bubble is born at the given y") {
   entt::registry registry;
-  const double popY = BubbleSystem::PopY(kConfig, kArea, 300.0, 80.0);
+  const double popY = kArea.y + kArea.h * 0.5;
+  const double startY = popY + 40.0;
 
   BubbleSystem::SpawnAt(
       registry, kConfig, kArea,
       BubbleParam{
           .popPos = Vec2{123.0, popY},
-          .rise = 80.0,
+          .rise = BubbleSystem::RiseBetween(kConfig, kArea, startY, popY),
           .speed = 10.0,
           .radius = 3.0
       }
   );
 
   const auto bubble = registry.view<Bubble>().front();
-  REQUIRE(registry.get<DrawPos>(bubble).pos.y == Approx(300.0));
+  REQUIRE(registry.get<DrawPos>(bubble).pos.y == Approx(startY));
 }
 
 TEST_CASE("BubbleSystem::Update - bubble rises by speed times dt") {

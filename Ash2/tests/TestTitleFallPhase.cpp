@@ -3,6 +3,7 @@
 #include <entt/entt.hpp>
 
 #include "Component/Diver.hpp"
+#include "Component/DrawColor.hpp"
 #include "Component/DrawPos.hpp"
 #include "Component/SpriteAnimation.hpp"
 #include "Frame/FrameData.hpp"
@@ -20,6 +21,7 @@ TEST_CASE("TitleFallPhase::onAfterPush - creates a fallen diver above screen") {
   const auto diver = registry.view<Diver>().front();
   REQUIRE(registry.get<DrawPos>(diver).pos.y <= 0.0);
   REQUIRE(registry.get<SpriteAnimation>(diver).currentClip == U"downed");
+  REQUIRE(registry.get<DrawColor>(diver).color == ColorF{0.0});
 }
 
 TEST_CASE("TitleFallPhase::update - pops once the diver is in the water") {

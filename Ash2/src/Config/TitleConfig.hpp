@@ -43,7 +43,7 @@ struct BubbleConfig {
   double radius;
 };
 
-/// @brief 泡が割れたときの波紋の出方と広がり方
+/// @brief 波紋の出方と広がり方（泡が割れたときと、主人公が水に入ったとき）
 struct RippleConfig {
   /// 波紋の色（不透明度は使わない）
   ColorF color;
@@ -132,11 +132,29 @@ struct FocusBurstConfig {
   ValueRange radius;
 };
 
+/// @brief 水に入った瞬間に、しぶきとして飛び散る火の粉の出方
+///
+/// 色・奥行きの倍率・勢いが収まった後の動きは `SparkConfig` と共有する。
+struct SparkSplashConfig {
+  /// 火の粉の数（0 以上）
+  int32 count;
+  /// 飛び出す速さ（px/秒。奥行きの倍率を掛ける前）
+  ValueRange speed;
+  /// 飛び出す向きの、真上から左右への最大の開き（度。0 より大きい）
+  double angle;
+  /// 飛び出した勢いが約 37% に落ちるまでの秒数（0 より大きい）
+  double slowdownTime;
+  /// `SparkConfig` の大きさに掛ける倍率
+  ValueRange size;
+};
+
 /// @brief 開始演出で主人公が落ちて沈む動きと、そのとき出す泡
 ///
 /// 泡の距離・速さ・半径は奥行きの倍率を掛ける前の値。色・奥行きの倍率・濃さは
 /// `BubbleConfig` と共有する。
 struct DiveConfig {
+  /// 主人公の絵に掛ける色（黒で影絵になる）
+  ColorF color;
   /// 落ちる位置の x 座標（論理座標、px）
   double x;
   /// 水に入る位置の y 座標（論理座標、px。0 より大きい）
@@ -155,12 +173,16 @@ struct DiveConfig {
   double bodyHalfWidth;
   /// 泡が出る範囲の、体の下端から上の端まで（px。0 より大きい）
   double bodyHeight;
-  /// 泡の昇る距離（px）
+  /// 泡の割れる位置の、`entryY` からの縦のばらつき（px。0 より大きい）
+  double popSpread;
+  /// 泡の昇る距離の下限（px）。体がこれより深ければ、体の所から昇る
   ValueRange rise;
   /// 泡の昇る速さ（px/秒）
   ValueRange speed;
   /// 泡の半径（px）
   ValueRange radius;
+  /// 水に入った瞬間の火の粉
+  SparkSplashConfig sparkSplash;
 };
 
 /// @brief タイトル画面の配置・色の設定値
@@ -219,6 +241,8 @@ struct TitleConfig {
   FocusBurstConfig focusBurst;
   /// 開始演出で主人公が落ちて沈む動き
   DiveConfig dive;
+  /// 主人公が水に入った位置に出す波紋
+  RippleConfig diveRipple;
 
   /// @brief 沼の範囲（上端が水面、下端が画面の下端）
   /// @param sceneSize 画面の大きさ（px）
@@ -230,6 +254,6 @@ struct TitleConfig {
   /// @throw Error 必須キーの欠落・型違い、ラベルの `text_id` が不正なとき、
   /// `period` が 0 以下のとき、
   /// `[bubble]` `[ripple]` `[spark]` `[focus_underline]` `[focus_burst]`
-  /// `[dive]` の値が不正なとき
+  /// `[dive]` `[dive_ripple]` の値が不正なとき
   [[nodiscard]] static TitleConfig FromToml(const TOMLValue& toml);
 };

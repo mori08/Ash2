@@ -333,7 +333,7 @@ TEST_CASE("TitlePhase::onBeforePop - destroys the ripples") {
   TitlePhase phase;
   PushTitle(registry, phase);
   RippleSystem::Spawn(
-      registry, {BubblePop{.pos = Vec2{100.0, 400.0}, .depthRate = 0.5}},
+      registry, {SurfacePoint{.pos = Vec2{100.0, 400.0}, .depthRate = 0.5}},
       registry.ctx().get<TitleConfig>().ripple
   );
   REQUIRE_FALSE(registry.view<Ripple>().empty());
@@ -350,7 +350,7 @@ TEST_CASE("TitlePhase::onBeforePop - destroys the sparks") {
   PushTitle(registry, phase);
   SparkSystem::Spawn(
       registry, FrameData{},
-      {BubblePop{.pos = Vec2{100.0, 400.0}, .depthRate = 0.5}},
+      {SurfacePoint{.pos = Vec2{100.0, 400.0}, .depthRate = 0.5}},
       registry.ctx().get<TitleConfig>().spark
   );
   REQUIRE_FALSE(registry.view<Spark>().empty());

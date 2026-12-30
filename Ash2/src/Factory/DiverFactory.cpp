@@ -1,6 +1,7 @@
 #include "Factory/DiverFactory.hpp"
 
 #include "Component/Diver.hpp"
+#include "Component/DrawColor.hpp"
 #include "Component/DrawPos.hpp"
 #include "Component/Drawable.hpp"
 #include "Component/SpriteAnimation.hpp"
@@ -29,6 +30,7 @@ entt::entity DiverFactory::Create(
   registry.emplace<Drawable>(
       entity, TextureDrawable{.anchor = DrawAnchor::BottomCenter}
   );
+  registry.emplace<DrawColor>(entity, DrawColor{.color = config.color});
   registry.emplace<SpriteAnimation>(
       entity, SpriteAnimation{.dataKey = U"player", .currentClip = U"downed"}
   );

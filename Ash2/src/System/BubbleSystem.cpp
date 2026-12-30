@@ -5,14 +5,24 @@
 #include "Component/DrawPos.hpp"
 #include "Component/Drawable.hpp"
 
+namespace {
+
+/// @brief 奥行きの倍率（水面 = area の上端で farScale、下端で 1）
+[[nodiscard]] double DepthScale(
+    const BubbleConfig& config, const RectF& area, double y
+) {
+  return Math::Lerp(config.farScale, 1.0, (y - area.y) / area.h);
+}
+
+}  // namespace
+
 void BubbleSystem::SpawnAt(
     entt::registry& registry, const BubbleConfig& config, const RectF& area,
     const BubbleParam& param
 ) {
   const Vec2& popPos = param.popPos;
-  // 水面（area の上端）で farScale、下端で 1
   const double depthRate = (popPos.y - area.y) / area.h;
-  const double scale = Math::Lerp(config.farScale, 1.0, depthRate);
+  const double scale = DepthScale(config, area, popPos.y);
   const double startY = popPos.y + param.rise * scale;
 
   const auto entity = registry.create();
@@ -63,26 +73,24 @@ void BubbleSystem::Spawn(
   );
 }
 
-double BubbleSystem::PopY(
-    const BubbleConfig& config, const RectF& area, double startY, double rise
+double BubbleSystem::RiseBetween(
+    const BubbleConfig& config, const RectF& area, double startY, double popY
 ) {
-  // SpawnAt の startY = popY + rise * scale(popY) を popY について解く
-  const double slope = rise * (1.0 - config.farScale) / area.h;
-  return (startY - rise * config.farScale + slope * area.y) / (1.0 + slope);
+  return (startY - popY) / DepthScale(config, area, popY);
 }
 
-Array<BubblePop> BubbleSystem::Update(
+Array<SurfacePoint> BubbleSystem::Update(
     entt::registry& registry, const FrameData& frameData
 ) {
   Array<entt::entity> popped;
-  Array<BubblePop> pops;
+  Array<SurfacePoint> pops;
   for (const auto [entity, bubble, drawPos, drawColor] :
        registry.view<const Bubble, DrawPos, DrawColor>().each()) {
     drawPos.pos.y -= bubble.speed * frameData.dt;
     if (drawPos.pos.y <= bubble.popY) {
       popped.push_back(entity);
       pops.push_back(
-          BubblePop{
+          SurfacePoint{
               .pos = Vec2{drawPos.pos.x, bubble.popY},
               .depthRate = bubble.depthRate
           }

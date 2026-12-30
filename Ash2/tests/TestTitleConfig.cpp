@@ -133,24 +133,44 @@ struct DiveToml {
   std::string bodyHalfWidth = "30.0";
   std::string bodyHeight = "28.0";
   std::string riseMin = "60.0";
+  std::string popSpread = "8.0";
+  std::string sparkCount = "5";
+  std::string sparkAngle = "45.0";
+  std::string sparkSlowdownTime = "0.2";
 };
 
 /// @brief [dive] テーブルの TOML を組み立てる
 std::string MakeDiveToml(const DiveToml& v = {}) {
   return "[dive]\n"
+         "color = \"#000000\"\n"
          "x = 955.0\n"
          "entry_y = 500.0\n"
          "fall_speed = " +
          v.fallSpeed + "\nsink_speed = " + v.sinkSpeed + "\nslowdown_time = " +
          v.slowdownTime + "\nsplash_count = " + v.splashCount +
-         "\ntrail_interval = " + v.trailInterval +
-         "\nbody_half_width = " + v.bodyHalfWidth +
-         "\nbody_height = " + v.bodyHeight + "\nrise_min = " + v.riseMin +
+         "\ntrail_interval = " + v.trailInterval + "\nbody_half_width = " +
+         v.bodyHalfWidth + "\nbody_height = " + v.bodyHeight +
+         "\npop_spread = " + v.popSpread + "\nrise_min = " + v.riseMin +
          "\nrise_max = 180.0\n"
          "speed_min = 100.0\n"
          "speed_max = 220.0\n"
          "radius_min = 7.0\n"
-         "radius_max = 15.0\n";
+         "radius_max = 15.0\n"
+         "spark_count = " +
+         v.sparkCount + "\nspark_angle = " + v.sparkAngle +
+         "\nspark_slowdown_time = " + v.sparkSlowdownTime +
+         "\nspark_speed_min = 100.0\n"
+         "spark_speed_max = 200.0\n"
+         "spark_size_min = 1.0\n"
+         "spark_size_max = 2.0\n"
+         "[dive_ripple]\n"
+         "color = \"#1A1B1C\"\n"
+         "life = 2.5\n"
+         "start_radius = 40.0\n"
+         "end_radius = 330.0\n"
+         "aspect = 0.25\n"
+         "thickness = 4.0\n"
+         "far_scale = 0.45\n";
 }
 
 /// @brief トップレベルのキーに続けて [bubble] [ripple] [spark] と focus
@@ -252,6 +272,7 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
       "radius_min = 2.5\n"
       "radius_max = 5.5\n"
       "[dive]\n"
+      "color = \"#0A0B0C\"\n"
       "x = 955.0\n"
       "entry_y = 500.0\n"
       "fall_speed = 240.0\n"
@@ -261,12 +282,28 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
       "trail_interval = 0.08\n"
       "body_half_width = 30.0\n"
       "body_height = 28.0\n"
+      "pop_spread = 8.0\n"
       "rise_min = 60.0\n"
       "rise_max = 180.0\n"
       "speed_min = 100.0\n"
       "speed_max = 220.0\n"
       "radius_min = 7.0\n"
-      "radius_max = 15.0\n";
+      "radius_max = 15.0\n"
+      "spark_count = 5\n"
+      "spark_speed_min = 100.0\n"
+      "spark_speed_max = 200.0\n"
+      "spark_angle = 45.0\n"
+      "spark_slowdown_time = 0.2\n"
+      "spark_size_min = 1.0\n"
+      "spark_size_max = 2.0\n"
+      "[dive_ripple]\n"
+      "color = \"#1A1B1C\"\n"
+      "life = 2.5\n"
+      "start_radius = 40.0\n"
+      "end_radius = 330.0\n"
+      "aspect = 0.25\n"
+      "thickness = 4.0\n"
+      "far_scale = 0.45\n";
   const TOMLReader reader{MemoryViewReader{kToml.data(), kToml.size()}};
   const auto cfg = TitleConfig::FromToml(reader);
   REQUIRE(cfg.logoY == 160.0);
@@ -343,6 +380,7 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
   REQUIRE(cfg.focusBurst.speed.max == 75.0);
   REQUIRE(cfg.focusBurst.radius.min == 2.5);
   REQUIRE(cfg.focusBurst.radius.max == 5.5);
+  REQUIRE(cfg.dive.color == ColorF{Color{0x0A, 0x0B, 0x0C}});
   REQUIRE(cfg.dive.x == 955.0);
   REQUIRE(cfg.dive.entryY == 500.0);
   REQUIRE(cfg.dive.fallSpeed == 240.0);
@@ -352,12 +390,27 @@ TEST_CASE("TitleConfig::FromToml - parses all fields correctly") {
   REQUIRE(cfg.dive.trailInterval == 0.08);
   REQUIRE(cfg.dive.bodyHalfWidth == 30.0);
   REQUIRE(cfg.dive.bodyHeight == 28.0);
+  REQUIRE(cfg.dive.popSpread == 8.0);
   REQUIRE(cfg.dive.rise.min == 60.0);
   REQUIRE(cfg.dive.rise.max == 180.0);
   REQUIRE(cfg.dive.speed.min == 100.0);
   REQUIRE(cfg.dive.speed.max == 220.0);
   REQUIRE(cfg.dive.radius.min == 7.0);
   REQUIRE(cfg.dive.radius.max == 15.0);
+  REQUIRE(cfg.dive.sparkSplash.count == 5);
+  REQUIRE(cfg.dive.sparkSplash.speed.min == 100.0);
+  REQUIRE(cfg.dive.sparkSplash.speed.max == 200.0);
+  REQUIRE(cfg.dive.sparkSplash.angle == 45.0);
+  REQUIRE(cfg.dive.sparkSplash.slowdownTime == 0.2);
+  REQUIRE(cfg.dive.sparkSplash.size.min == 1.0);
+  REQUIRE(cfg.dive.sparkSplash.size.max == 2.0);
+  REQUIRE(cfg.diveRipple.color == ColorF{Color{0x1A, 0x1B, 0x1C}});
+  REQUIRE(cfg.diveRipple.life == 2.5);
+  REQUIRE(cfg.diveRipple.startRadius == 40.0);
+  REQUIRE(cfg.diveRipple.endRadius == 330.0);
+  REQUIRE(cfg.diveRipple.aspect == 0.25);
+  REQUIRE(cfg.diveRipple.thickness == 4.0);
+  REQUIRE(cfg.diveRipple.farScale == 0.45);
 }
 
 TEST_CASE("TitleConfig::FromToml - plant arrays may be omitted") {
@@ -571,7 +624,11 @@ TEST_CASE("TitleConfig::FromToml - invalid dive value throws") {
   REQUIRE_THROWS_AS((void)parse({.trailInterval = "0.0"}), Error);
   REQUIRE_THROWS_AS((void)parse({.bodyHalfWidth = "0.0"}), Error);
   REQUIRE_THROWS_AS((void)parse({.bodyHeight = "0.0"}), Error);
+  REQUIRE_THROWS_AS((void)parse({.popSpread = "0.0"}), Error);
   REQUIRE_THROWS_AS((void)parse({.riseMin = "200.0"}), Error);
+  REQUIRE_THROWS_AS((void)parse({.sparkCount = "-1"}), Error);
+  REQUIRE_THROWS_AS((void)parse({.sparkAngle = "0.0"}), Error);
+  REQUIRE_THROWS_AS((void)parse({.sparkSlowdownTime = "0.0"}), Error);
 }
 
 TEST_CASE("TitleConfig::FromToml - label without text_id throws") {

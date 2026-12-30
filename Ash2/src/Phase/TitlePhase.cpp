@@ -187,12 +187,20 @@ void TitlePhase::updateBackground(
         );
     BubbleSystem::Spawn(registry, frameData, bubble, swamp);
   }
-  DiverSystem::Update(registry, frameData, config.dive, bubble, swamp);
+  const auto entries =
+      DiverSystem::Update(registry, frameData, config.dive, bubble, swamp);
   const auto pops = BubbleSystem::Update(registry, frameData);
 
   // 生まれたフレームで時間を進めないよう、Update の後に Spawn する
   RippleSystem::Update(registry, frameData.dt);
   RippleSystem::Spawn(registry, pops, config.ripple);
+  RippleSystem::Spawn(registry, entries, config.diveRipple);
   SparkSystem::Update(registry, frameData.dt);
   SparkSystem::Spawn(registry, frameData, pops, config.spark);
+  for (const auto& entry : entries) {
+    SparkSystem::SpawnSplash(
+        registry, frameData, entry, config.dive.bodyHalfWidth, config.spark,
+        config.dive.sparkSplash
+    );
+  }
 }

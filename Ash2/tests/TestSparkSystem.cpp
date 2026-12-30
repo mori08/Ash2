@@ -26,21 +26,22 @@ const SparkConfig kConfig{
     .offscreenMargin = 20.0,
 };
 
-/// @brief 同じ奥行きで割れた泡の知らせを kSpawnCount 個分、火の粉にする
+/// @brief 同じ奥行きで泡が割れた位置を kSpawnCount 個分、火の粉にする
 void SpawnMany(entt::registry& registry, double depthRate) {
-  const Array<BubblePop> pops(
-      kSpawnCount, BubblePop{.pos = Vec2{50.0, 200.0}, .depthRate = depthRate}
+  const Array<SurfacePoint> pops(
+      kSpawnCount,
+      SurfacePoint{.pos = Vec2{50.0, 200.0}, .depthRate = depthRate}
   );
   SparkSystem::Spawn(registry, FrameData{}, pops, kConfig);
 }
 
-/// @brief 水面（0）・画面の下端（1）で割れた泡の知らせから火の粉を1つ作る
+/// @brief 水面（0）・画面の下端（1）で泡が割れた位置から火の粉を1つ作る
 /// @note registry に火の粉がまだ無いときだけ使う（2つ目以降は view
 /// から取れない）
 entt::entity SpawnAt(entt::registry& registry, double depthRate) {
   SparkSystem::Spawn(
       registry, FrameData{},
-      {BubblePop{.pos = Vec2{50.0, 200.0}, .depthRate = depthRate}}, kConfig
+      {SurfacePoint{.pos = Vec2{50.0, 200.0}, .depthRate = depthRate}}, kConfig
   );
   return registry.view<Spark>().back();
 }
@@ -77,8 +78,8 @@ TEST_CASE("SparkSystem::Spawn - creates one spark per pop") {
   entt::registry registry;
   SparkSystem::Spawn(
       registry, FrameData{},
-      {BubblePop{.pos = Vec2{10.0, 200.0}, .depthRate = 0.2},
-       BubblePop{.pos = Vec2{20.0, 300.0}, .depthRate = 0.8}},
+      {SurfacePoint{.pos = Vec2{10.0, 200.0}, .depthRate = 0.2},
+       SurfacePoint{.pos = Vec2{20.0, 300.0}, .depthRate = 0.8}},
       kConfig
   );
 
@@ -145,6 +146,67 @@ TEST_CASE("SparkSystem::Spawn - motion values stay inside the ranges") {
     REQUIRE(spark.swayPhase >= 0.0);
     REQUIRE(spark.swayPhase <= Math::TwoPi);
   }
+}
+
+TEST_CASE("SparkSystem::SpawnSplash - bursts upward inside the ranges") {
+  // 奥行き 0.0 の倍率は farScale（0.5）
+  entt::registry registry;
+  const SparkSplashConfig splash{
+      .count = kSpawnCount,
+      .speed = {.min = 100.0, .max = 200.0},
+      .angle = 45.0,
+      .slowdownTime = 0.2,
+      .size = {.min = 1.0, .max = 2.0},
+  };
+  SparkSystem::SpawnSplash(
+      registry, FrameData{},
+      SurfacePoint{.pos = Vec2{50.0, 200.0}, .depthRate = 0.0}, 30.0, kConfig,
+      splash
+  );
+
+  REQUIRE(registry.view<SparkBurst>().size() == kSpawnCount);
+  for (const auto [entity, burst, spark, drawPos, drawable] :
+       registry
+           .view<const SparkBurst, const Spark, const DrawPos, const Drawable>()
+           .each()) {
+    REQUIRE(burst.velocity.length() >= Approx(100.0 * 0.5));
+    REQUIRE(burst.velocity.length() <= Approx(200.0 * 0.5));
+    // 真上から 45 度以内なら、縦の速さは横の速さ以上になる
+    REQUIRE(-burst.velocity.y >= Approx(Abs(burst.velocity.x)));
+    REQUIRE(drawPos.pos.x >= 20.0);
+    REQUIRE(drawPos.pos.x <= 80.0);
+    REQUIRE(drawPos.pos.y == 200.0);
+    REQUIRE(spark.baseX == drawPos.pos.x);
+    const double radius = std::get<ShadowedCircleDrawable>(drawable).radius;
+    REQUIRE(radius >= Approx(2.0 * 0.5));
+    REQUIRE(radius <= Approx(2.0 * 0.5 * 2.0));
+  }
+}
+
+TEST_CASE("SparkSystem::Update - burst fades regardless of the frame rate") {
+  const SparkBurst burst{.velocity = Vec2{100.0, -200.0}, .slowdownTime = 0.2};
+  entt::registry coarse;
+  const auto coarseSpark = MakeSpark(coarse);
+  coarse.emplace<SparkBurst>(coarseSpark, burst);
+  entt::registry fine;
+  const auto fineSpark = MakeSpark(fine);
+  fine.emplace<SparkBurst>(fineSpark, burst);
+
+  SparkSystem::Update(coarse, 0.4);
+  for (int32 i = 0; i < 4; ++i) {
+    SparkSystem::Update(fine, 0.1);
+  }
+
+  const Vec2 coarsePos = coarse.get<DrawPos>(coarseSpark).pos;
+  const Vec2 finePos = fine.get<DrawPos>(fineSpark).pos;
+  REQUIRE(coarsePos.x == Approx(finePos.x));
+  REQUIRE(coarsePos.y == Approx(finePos.y));
+  // 勢いが無ければ y は 200 - 10 * 0.4 = 196 にとどまる
+  REQUIRE(coarsePos.y < 196.0);
+  REQUIRE(
+      coarse.get<SparkBurst>(coarseSpark).velocity.length() <
+      burst.velocity.length()
+  );
 }
 
 TEST_CASE("SparkSystem::Update - spark rises by speed times dt") {
