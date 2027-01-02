@@ -198,6 +198,7 @@
     <ClCompile Include="src\System\StaminaSystem.cpp" />
     <ClCompile Include="src\System\BattleSystem.cpp" />
     <ClCompile Include="src\Phase\PhaseStack.cpp" />
+    <ClCompile Include="src\Phase\PhaseWithStack.cpp" />
     <ClCompile Include="src\stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
@@ -249,6 +250,7 @@
     <ClCompile Include="tests\TestGaugeSystem.cpp" />
     <ClCompile Include="tests\TestNameLookup.cpp" />
     <ClCompile Include="tests\TestPhaseStack.cpp" />
+    <ClCompile Include="tests\TestPhaseWithStack.cpp" />
     <ClCompile Include="tests\TestPlayerConfig.cpp" />
     <ClCompile Include="tests\TestTomlTable.cpp" />
     <ClCompile Include="tests\TestScenarioData.cpp" />
@@ -552,6 +554,7 @@
     <ClInclude Include="src\Phase\AnimationViewerPhase.hpp" />
     <ClInclude Include="src\Phase\IPhase.hpp" />
     <ClInclude Include="src\Phase\PhaseStack.hpp" />
+    <ClInclude Include="src\Phase\PhaseWithStack.hpp" />
     <ClInclude Include="src\Util\Overloaded.hpp" />
     <ClInclude Include="src\Component\Collider.hpp" />
     <ClInclude Include="src\Component\Attack.hpp" />

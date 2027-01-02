@@ -26,7 +26,7 @@ constexpr StringView kLogoTextureKey = U"assets/images/logo.png";
 constexpr double kSkyDepth = 0.75;
 }  // namespace
 
-void TitlePhase::onAfterPush(entt::registry& registry) {
+void TitlePhase::onAfterPushSelf(entt::registry& registry) {
   const auto& config = registry.ctx().get<TitleConfig>();
 
   // 前後は生成順でなく depth で決める（背景が奥）
@@ -105,29 +105,50 @@ void TitlePhase::onAfterPush(entt::registry& registry) {
   registry.emplace<DrawColor>(m_logo, DrawColor{.color = config.logoColor});
 
   m_bubbleWait = 0.0;
-
-  m_inner.emplace(std::make_unique<TitleMenuPhase>(), registry);
 }
 
-PhaseCommand TitlePhase::update(
+std::unique_ptr<IPhase> TitlePhase::makeFirstPhase() {
+  return std::make_unique<TitleMenuPhase>();
+}
+
+void TitlePhase::updateSelf(
     entt::registry& registry, const FrameData& frameData
 ) {
-  updateBackground(registry, frameData);
-  if (!m_inner) throw Error{U"積まれていない TitlePhase が更新された"};
-  auto& inner = *m_inner;
-  inner.update(registry, frameData);
+  const auto& config = registry.ctx().get<TitleConfig>();
+  const auto& bubble = config.bubble;
+  const RectF swamp = config.swampArea(Scene::Size());
 
-  // 内側の Exit と Reset は内側のスタックにしか効かないため、外へはここで伝える
-  if (inner.isExitRequested()) return PhaseCommand::Exit{};
-  if (inner.isEmpty()) return PhaseCommand::Pop{};
-  return PhaseCommand::None{};
+  PlantSwaySystem::Update(registry, frameData.dt);
+  FadeOutSystem::Update(registry, frameData.dt);
+
+  m_bubbleWait -= frameData.dt;
+  while (m_bubbleWait <= 0.0) {
+    m_bubbleWait +=
+        bubble.interval *
+        frameData.random.range(
+            1.0 - bubble.intervalJitter, 1.0 + bubble.intervalJitter
+        );
+    BubbleSystem::Spawn(registry, frameData, bubble, swamp);
+  }
+  const auto entries =
+      DiverSystem::Update(registry, frameData, config.dive, bubble, swamp);
+  const auto pops = BubbleSystem::Update(registry, frameData);
+
+  // 生まれたフレームで時間を進めないよう、Update の後に Spawn する
+  RippleSystem::Update(registry, frameData.dt);
+  RippleSystem::Spawn(registry, pops, config.ripple);
+  RippleSystem::Spawn(registry, entries, config.diveRipple);
+  SparkSystem::Update(registry, frameData.dt);
+  SparkSystem::Spawn(registry, frameData, pops, config.spark);
+  for (const auto& entry : entries) {
+    SparkSystem::SpawnSplash(
+        registry, frameData, entry, config.dive.bodyHalfWidth, config.spark,
+        config.dive.sparkSplash
+    );
+  }
 }
 
-void TitlePhase::onBeforePop(entt::registry& registry) {
-  if (!m_inner) throw Error{U"積まれていない TitlePhase が取り出された"};
-  auto& inner = *m_inner;
-  inner.clear(registry);
-  m_inner.reset();
+void TitlePhase::onBeforePopSelf(entt::registry& registry) {
   for (const auto plant : m_plants) {
     Hierarchy::DestroyWithChildren(registry, plant);
   }
@@ -166,41 +187,4 @@ void TitlePhase::onBeforePop(entt::registry& registry) {
   m_surfaceLine = entt::null;
   registry.destroy(m_background);
   m_background = entt::null;
-}
-
-void TitlePhase::updateBackground(
-    entt::registry& registry, const FrameData& frameData
-) {
-  const auto& config = registry.ctx().get<TitleConfig>();
-  const auto& bubble = config.bubble;
-  const RectF swamp = config.swampArea(Scene::Size());
-
-  PlantSwaySystem::Update(registry, frameData.dt);
-  FadeOutSystem::Update(registry, frameData.dt);
-
-  m_bubbleWait -= frameData.dt;
-  while (m_bubbleWait <= 0.0) {
-    m_bubbleWait +=
-        bubble.interval *
-        frameData.random.range(
-            1.0 - bubble.intervalJitter, 1.0 + bubble.intervalJitter
-        );
-    BubbleSystem::Spawn(registry, frameData, bubble, swamp);
-  }
-  const auto entries =
-      DiverSystem::Update(registry, frameData, config.dive, bubble, swamp);
-  const auto pops = BubbleSystem::Update(registry, frameData);
-
-  // 生まれたフレームで時間を進めないよう、Update の後に Spawn する
-  RippleSystem::Update(registry, frameData.dt);
-  RippleSystem::Spawn(registry, pops, config.ripple);
-  RippleSystem::Spawn(registry, entries, config.diveRipple);
-  SparkSystem::Update(registry, frameData.dt);
-  SparkSystem::Spawn(registry, frameData, pops, config.spark);
-  for (const auto& entry : entries) {
-    SparkSystem::SpawnSplash(
-        registry, frameData, entry, config.dive.bodyHalfWidth, config.spark,
-        config.dive.sparkSplash
-    );
-  }
 }
