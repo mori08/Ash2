@@ -19,7 +19,6 @@ class PhaseStack {
   [[nodiscard]] bool isEmpty() const { return m_stack.empty(); }
 
   /// @brief すべてのフェーズを上から順に `onBeforePop` を呼んで取り出す
-  /// @note 別のスタックを持つフェーズは、自分の `onBeforePop` の先頭で呼ぶ
   void clear(entt::registry& registry);
 
  private:
